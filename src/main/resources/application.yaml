@@ -1,3 +1,9 @@
 spring:
   application:
     name: library
+server:
+  port: 8090
+logging:
+  level:
+    root: INFO
+    com.practice.library: DEBUG

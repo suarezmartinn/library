@@ -1,0 +1,32 @@
+package com.practice.library.book.dto;
+
+import org.springframework.stereotype.Component;
+
+import com.practice.library.book.domain.Book;
+
+@Component
+public class BookMapper {
+
+	public Book toEntity(CreateBookRequest request) {
+	    Book book = new Book();
+	    book.setTitle(request.title());
+	    book.setAuthor(request.author());
+	    book.setIsbn(request.isbn());
+	    book.setTotalCopies(request.totalCopies());
+	    book.setAvailableCopies(request.totalCopies());
+	    
+	    return book;
+	}
+
+	public BookResponse toResponse(Book book) {
+	    return new BookResponse(book.getId(), book.getTitle(), book.getAuthor(), 
+	                             book.getIsbn(), book.getTotalCopies(), book.getAvailableCopies());
+	}
+	
+	public void updateBook(Book book, UpdateBookRequest request) {
+		book.setTitle(request.title());
+		book.setAuthor(request.author());
+		book.setIsbn(request.isbn());
+		book.setTotalCopies(request.totalCopies());
+	}	
+}

@@ -1,0 +1,60 @@
+package com.practice.library.member.domain;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "members")
+public class Member {
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	private String name;
+	private String email;
+	private LocalDate registrationDate;
+	private MemberStatus status;
+	
+	public Long getId() {
+		return id;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public LocalDate getRegistrationDate() {
+		return registrationDate;
+	}
+	public void setRegistrationDate(LocalDate registrationDate) {
+		this.registrationDate = registrationDate;
+	}
+	public MemberStatus getStatus() {
+		return status;
+	}
+	public void setStatus(MemberStatus status) {
+		this.status = status;
+	}
+	
+	public Boolean isActive() {
+		return status == MemberStatus.ACTIVE;
+	}
+	public void suspend() {
+		status = MemberStatus.SUSPENDED;
+	}
+	public void activate() {
+		status = MemberStatus.ACTIVE;
+	}
+}
