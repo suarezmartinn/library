@@ -1,27 +1,54 @@
 package com.practice.library.common.exception;
 
+import java.time.LocalDateTime;
+import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+
+import com.practice.library.common.dto.CustomErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-	// TODO: armar respuestas HTTP.
 	
 	@ExceptionHandler(BusinessRuleException.class)
-	public ResponseEntity<ErrorResponse> handleBusinessRule(BusinessRuleException ex){
-		return null;
+	public ResponseEntity<CustomErrorResponse> handleBusinessRule(BusinessRuleException ex, WebRequest request) {
+		CustomErrorResponse body = new CustomErrorResponse(
+	            LocalDateTime.now(),
+	            HttpStatus.BAD_REQUEST.value(),
+	            ex.getMessage(),
+	            request.getDescription(false)
+	        );
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 	}
 	
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<ErrorResponse> handleResourceNotFound(ResourceNotFoundException ex) {
-		return null;
+	public ResponseEntity<CustomErrorResponse> handleResourceNotFound(ResourceNotFoundException ex, WebRequest request) {
+		CustomErrorResponse body = new CustomErrorResponse(
+	            LocalDateTime.now(),
+	            HttpStatus.NOT_FOUND.value(),
+	            ex.getMessage(),
+	            request.getDescription(false)
+	        );
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
 	}
 	
 	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
-		return null;
+	public ResponseEntity<CustomErrorResponse> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
+		String message = ex.getBindingResult().getFieldErrors().stream()
+	            .map(error -> error.getField() + ": " + error.getDefaultMessage())
+	            .collect(Collectors.joining(" | "));
+
+	        CustomErrorResponse body = new CustomErrorResponse(
+	            LocalDateTime.now(),
+	            HttpStatus.BAD_REQUEST.value(),
+	            message,
+	            request.getDescription(false)
+	        );
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 	}
 }
