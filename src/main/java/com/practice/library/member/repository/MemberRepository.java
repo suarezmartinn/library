@@ -6,4 +6,5 @@ import com.practice.library.member.domain.Member;
 
 public interface MemberRepository extends JpaRepository<Member, Long> {
 
+	boolean existsByEmail(String email);
 }

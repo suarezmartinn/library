@@ -36,7 +36,9 @@ public class BookController {
 	}
 	
 	@PostMapping("/create")
-	public BookResponse create(@Valid @RequestBody CreateBookRequest request) {
+	public BookResponse create(@Valid @RequestBody CreateBookRequest request)
+			throws BusinessRuleException {
+		
 		Book book = bookMapper.toEntity(request);
 		Book saved = bookService.create(book);
 		

@@ -34,7 +34,8 @@ public class MemberController {
 	}
 	
 	@PostMapping("/create")
-	public MemberResponse create(@Valid @RequestBody CreateMemberRequest request) {
+	public MemberResponse create(@Valid @RequestBody CreateMemberRequest request)
+			throws BusinessRuleException {
 		Member newMember = memberMapper.toEntity(request);
 		Member saved = memberService.create(newMember);
 		

@@ -22,7 +22,12 @@ public class MemberService {
 		this.loanService = loanService;
 	}
 	
-	public Member create(Member newMember) {
+	public Member create(Member newMember)
+			throws BusinessRuleException {
+
+		if(memberRepository.existsByEmail(newMember.getEmail()))
+			throw new BusinessRuleException("Ya existe un socio con el email: " + newMember.getEmail());
+		
 		return memberRepository.save(newMember);
 	}
 	

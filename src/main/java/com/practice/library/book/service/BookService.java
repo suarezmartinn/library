@@ -34,7 +34,12 @@ public class BookService {
 		book.decreaseAvailableCopies();
 	}
 	
-	public Book create(Book newBook) {
+	public Book create(Book newBook)
+			throws BusinessRuleException {
+		
+		if(bookRepository.existsByIsbn(newBook.getIsbn()))
+			throw new BusinessRuleException("Ya existe un libro con el código ISBN informado.");
+		
 		return bookRepository.save(newBook);
 	}
 	

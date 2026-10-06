@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import com.practice.library.book.domain.Book;
 import com.practice.library.member.domain.Member;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -21,9 +22,12 @@ public class Loan {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+	@Column(nullable = false)
 	private LocalDate loanDate;
+	@Column(nullable = false)
 	private LocalDate expectedReturnDate;
 	private LocalDate actualReturnDate;
+	@Column(nullable = false)
 	@Enumerated(EnumType.STRING)
 	private LoanStatus status;
 	
