@@ -1,0 +1,8 @@
+CREATE TABLE books (
+	id BIGSERIAL PRIMARY KEY NOT NULL,
+	title VARCHAR(100) NOT NULL,
+	author VARCHAR(100) NOT NULL,
+	isbn VARCHAR(100) NOT NULL UNIQUE,
+	total_copies INT NOT NULL,
+	available_copies INT NOT NULL
+);
