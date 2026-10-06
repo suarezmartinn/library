@@ -3,6 +3,7 @@ package com.practice.library.common.exception;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -50,5 +51,17 @@ public class GlobalExceptionHandler {
 	            request.getDescription(false)
 	        );
 	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+	}
+	
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<CustomErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
+		CustomErrorResponse body = new CustomErrorResponse (
+				LocalDateTime.now(),
+				HttpStatus.CONFLICT.value(),
+				ex.getMessage(),
+				request.getDescription(false)
+		);
+		
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
 	}
 }
