@@ -1,5 +1,6 @@
 package com.practice.library.book.service;
 
+import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -60,7 +61,7 @@ public class BookService {
 		
 		Book bookInDb = bookRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
-		if(loanRepository.existsByBookAndStatus(bookInDb, LoanStatus.ACTIVE))
+		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
 			throw new BusinessRuleException("No se puede eliminar un libro con ejemplares a préstamo.");
 
 		bookRepository.delete(bookInDb);

@@ -1,6 +1,7 @@
 package com.practice.library.loan.repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,9 +13,9 @@ import com.practice.library.member.domain.Member;
 
 public interface LoanRepository extends JpaRepository<Loan, Long> {
 	
-	boolean existsByBookAndStatus(Book book, LoanStatus status);
+	boolean existsByBookAndStatusIn(Book book, Collection<LoanStatus> statuses);
 	
-	boolean existsByMemberAndStatus(Member member, LoanStatus status);
+	boolean existsByMemberAndStatusIn(Member member, Collection<LoanStatus> statuses);
 	
 	List<Loan> findByMember(Member member);
 	

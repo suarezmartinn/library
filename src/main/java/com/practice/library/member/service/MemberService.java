@@ -66,7 +66,7 @@ public class MemberService {
 		
 		Member memberInDb = memberRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));		
-		if(loanRepository.existsByMemberAndStatus(memberInDb, LoanStatus.ACTIVE))
+		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
 			throw new BusinessRuleException("No se puede dar de baja un socio con préstamos activos.");
 			
 		memberInDb.suspend();
