@@ -34,7 +34,7 @@ public class BookMapper {
 		book.setTitle(request.title());
 		book.setAuthor(request.author());
 		book.setIsbn(request.isbn());
+		book.updateAvailableCopies(request.totalCopies());
 		book.setTotalCopies(request.totalCopies());
-		book.setAvailableCopies(book.getAvailableCopies() + (request.totalCopies() - book.getTotalCopies()));
 	}
 }

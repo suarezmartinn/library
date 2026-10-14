@@ -68,4 +68,7 @@ public class Book {
 	public void decreaseAvailableCopies() {
 		this.availableCopies--;
 	}
+	public void updateAvailableCopies(int newTotal) {
+		this.availableCopies = this.getAvailableCopies() + (newTotal - this.getTotalCopies());
+	}
 }
