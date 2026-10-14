@@ -2,19 +2,19 @@ package com.practice.library.loan.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.practice.library.common.exception.BusinessRuleException;
-import com.practice.library.common.exception.ResourceNotFoundException;
 import com.practice.library.loan.domain.Loan;
-import com.practice.library.loan.dto.LoanMapper;
 import com.practice.library.loan.dto.CreateLoanRequest;
+import com.practice.library.loan.dto.LoanMapper;
 import com.practice.library.loan.dto.LoanResponse;
-import com.practice.library.loan.dto.ReturnLoanRequest;
 import com.practice.library.loan.service.LoanService;
 
 import jakarta.validation.Valid;
@@ -31,33 +31,31 @@ public class LoanController {
 		this.loanMapper = loanMapper;
 	}
 	
-	@PostMapping("/newLoan")
-	public LoanResponse create(@Valid @RequestBody CreateLoanRequest request)
-			throws BusinessRuleException, ResourceNotFoundException {
+	@PostMapping
+	public ResponseEntity<LoanResponse> create(@Valid @RequestBody CreateLoanRequest request) {
+
+		Loan saved = loanService.create(request);
 		
-		Loan loan = loanMapper.toEntity(request);
-		Loan saved = loanService.create(loan);
-		
-		return loanMapper.toResponse(saved);
+		return ResponseEntity.status(HttpStatus.CREATED).body(loanMapper.toResponse(saved));
 	}
+
+	@PostMapping("/{id}/return")
+	public ResponseEntity<LoanResponse> markAsReturned(@PathVariable Long id) {
 		
-	@PostMapping("/return")
-	public LoanResponse markAsReturned(@Valid @RequestBody ReturnLoanRequest request)
-			throws ResourceNotFoundException, BusinessRuleException {
+		Loan returned = loanService.markAsReturned(id);
 		
-		return loanMapper.toResponse(loanService.markAsReturned(request.id()));
+		return ResponseEntity.ok(loanMapper.toResponse(returned));
 	}
 	
 	@GetMapping("/getOverdue")
-	public List<Loan> getOverdueLoans() {
+	public ResponseEntity<List<LoanResponse>> getOverdueLoans() {
 		
-		return loanService.getOverdueLoans();
+		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getOverdueLoans()));
 	}
 	
-	@GetMapping("/getLoansRecordByMember")
-	public List<Loan> getLoansRecordByMember(Long memberId)
-			throws ResourceNotFoundException {
+	@GetMapping("/getLoansByMember/{memberId}")
+	public ResponseEntity<List<LoanResponse>> getLoansByMember(@PathVariable Long memberId) {
 		
-		return loanService.getLoansRecordByMember(memberId);
+		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getLoansByMember(memberId)));
 	}
 }

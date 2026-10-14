@@ -1,9 +1,11 @@
 package com.practice.library.loan.scheduler;
 
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 import com.practice.library.loan.service.LoanService;
 
+@Component
 public class LoanScheduler {
 
 	private final LoanService loanService;

@@ -2,6 +2,8 @@ package com.practice.library.member.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -10,8 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.practice.library.common.exception.BusinessRuleException;
-import com.practice.library.common.exception.ResourceNotFoundException;
 import com.practice.library.member.domain.Member;
 import com.practice.library.member.dto.CreateMemberRequest;
 import com.practice.library.member.dto.MemberMapper;
@@ -33,49 +33,46 @@ public class MemberController {
 		this.memberMapper = memberMapper;
 	}
 	
-	@PostMapping("/create")
-	public MemberResponse create(@Valid @RequestBody CreateMemberRequest request)
-			throws BusinessRuleException {
+	@PostMapping
+	public ResponseEntity<MemberResponse> create(@Valid @RequestBody CreateMemberRequest request) {
+		
 		Member newMember = memberMapper.toEntity(request);
 		Member saved = memberService.create(newMember);
 		
-		return memberMapper.toResponse(saved);
+		return ResponseEntity.status(HttpStatus.CREATED).body(memberMapper.toResponse(saved));
 	}
 	
-	@PutMapping("/update/{id}")
-	public MemberResponse update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request)
-			throws ResourceNotFoundException {
+	@PutMapping("/{id}")
+	public ResponseEntity<MemberResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
 		
 		Member updated = memberService.update(id, request);
-		return memberMapper.toResponse(updated);
+		return ResponseEntity.ok(memberMapper.toResponse(updated));
 	}
 	
-	@GetMapping("/get/{id}")
-	public MemberResponse get(@PathVariable Long id)
-			throws ResourceNotFoundException {
+	@GetMapping("/{id}")
+	public ResponseEntity<MemberResponse> get(@PathVariable Long id) {
 		
 		Member memberInDb = memberService.get(id);
-		return memberMapper.toResponse(memberInDb);
+		return ResponseEntity.ok(memberMapper.toResponse(memberInDb));
 	}
 	
-	@GetMapping("/getAll")
-	public List<Member> getAll() {
-		return memberService.getAll();
+	@GetMapping
+	public ResponseEntity<List<MemberResponse>> getAll() {
+		
+		return ResponseEntity.ok(memberMapper.toListResponse(memberService.getAll()));
 	}
 	
-	@PostMapping("/activate/{id}")
-	public MemberResponse activate(@PathVariable Long id)
-			throws ResourceNotFoundException {
+	@PostMapping("/{id}/activate")
+	public ResponseEntity<MemberResponse> activate(@PathVariable Long id) {
 		
 		Member activatedMember = memberService.activate(id);
-		return memberMapper.toResponse(activatedMember);
+		return ResponseEntity.ok(memberMapper.toResponse(activatedMember));
 	}
 	
-	@PostMapping("/suspend/{id}")
-	public MemberResponse suspend(@PathVariable Long id)
-			throws ResourceNotFoundException, BusinessRuleException {
+	@PostMapping("/{id}/suspend")
+	public ResponseEntity<MemberResponse> suspend(@PathVariable Long id) {
 		
 		Member suspendedMember = memberService.suspend(id);
-		return memberMapper.toResponse(suspendedMember);
+		return ResponseEntity.ok(memberMapper.toResponse(suspendedMember));
 	}
 }

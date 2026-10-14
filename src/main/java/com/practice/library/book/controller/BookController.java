@@ -2,6 +2,7 @@ package com.practice.library.book.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,8 +19,6 @@ import com.practice.library.book.dto.BookResponse;
 import com.practice.library.book.dto.CreateBookRequest;
 import com.practice.library.book.dto.UpdateBookRequest;
 import com.practice.library.book.service.BookService;
-import com.practice.library.common.exception.BusinessRuleException;
-import com.practice.library.common.exception.ResourceNotFoundException;
 
 import jakarta.validation.Valid;
 
@@ -35,40 +34,36 @@ public class BookController {
 		this.bookService = bookService;
 	}
 	
-	@PostMapping("/create")
-	public BookResponse create(@Valid @RequestBody CreateBookRequest request)
-			throws BusinessRuleException {
+	@PostMapping
+	public ResponseEntity<BookResponse> create(@Valid @RequestBody CreateBookRequest request) {
 		
 		Book book = bookMapper.toEntity(request);
 		Book saved = bookService.create(book);
 		
-		return bookMapper.toResponse(saved);
+		return ResponseEntity.status(HttpStatus.CREATED).body(bookMapper.toResponse(saved));
 	}
 	
-	@PutMapping("/update/{id}")
-	public BookResponse update(@PathVariable Long id, @Valid @RequestBody UpdateBookRequest request) 
-			throws ResourceNotFoundException, BusinessRuleException {
+	@PutMapping("/{id}")
+	public ResponseEntity<BookResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateBookRequest request) {
 		
 		Book updated = bookService.update(id, request);
-		return bookMapper.toResponse(updated);
+		return ResponseEntity.ok(bookMapper.toResponse(updated));
 	}
 	
-	@GetMapping("/get/{id}")
-	public BookResponse get(@PathVariable Long id)
-			throws ResourceNotFoundException {
+	@GetMapping("/{id}")
+	public ResponseEntity<BookResponse> get(@PathVariable Long id) {
 		
-		Book bookInDb = bookService.get(id);
-		return bookMapper.toResponse(bookInDb);
+		return ResponseEntity.ok(bookMapper.toResponse(bookService.get(id)));
 	}
 	
-	@GetMapping("/getAll")
-	public List<Book> getAll() {
-		return bookService.getAll();
+	@GetMapping
+	public ResponseEntity<List<BookResponse>> getAll() {
+		
+		return ResponseEntity.ok(bookMapper.toListResponse(bookService.getAll()));
 	}
 	
-	@DeleteMapping("/delete/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id)
-			throws ResourceNotFoundException, BusinessRuleException {
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
 		
 		bookService.delete(id);
 		return ResponseEntity.noContent().build();

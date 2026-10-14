@@ -7,5 +7,5 @@ public record UpdateBookRequest(
 		@NotBlank String title,
 		@NotBlank String author,
 		@NotBlank String isbn,
-		@Positive int totalCopies		
+		@Positive int totalCopies
 ) {}

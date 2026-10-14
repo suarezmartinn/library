@@ -85,4 +85,7 @@ public class Loan {
 	public void markAsOverdue() {
 		status = LoanStatus.OVERDUE;
 	}
+	public void markAsActive() {
+		status = LoanStatus.ACTIVE;
+	}
 }

@@ -1,5 +1,7 @@
 package com.practice.library.book.dto;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import com.practice.library.book.domain.Book;
@@ -23,10 +25,16 @@ public class BookMapper {
 	                             book.getIsbn(), book.getTotalCopies(), book.getAvailableCopies());
 	}
 	
+	public List<BookResponse> toListResponse(List<Book> books) {
+		
+		return books.stream().map(this::toResponse).toList();
+	}
+	
 	public void updateBook(Book book, UpdateBookRequest request) {
 		book.setTitle(request.title());
 		book.setAuthor(request.author());
 		book.setIsbn(request.isbn());
 		book.setTotalCopies(request.totalCopies());
-	}	
+		book.setAvailableCopies(book.getAvailableCopies() + (request.totalCopies() - book.getTotalCopies()));
+	}
 }
