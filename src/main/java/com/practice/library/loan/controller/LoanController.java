@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.practice.library.loan.domain.Loan;
@@ -53,8 +54,8 @@ public class LoanController {
 		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getOverdueLoans()));
 	}
 	
-	@GetMapping("{memberId}")
-	public ResponseEntity<List<LoanResponse>> getLoansByMember(@PathVariable Long memberId) {
+	@GetMapping
+	public ResponseEntity<List<LoanResponse>> getLoansByMember(@RequestParam Long memberId) {
 		
 		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getLoansByMember(memberId)));
 	}

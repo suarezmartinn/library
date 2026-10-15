@@ -4,8 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
 public record UpdateBookRequest(
-		@NotBlank String title,
-		@NotBlank String author,
-		@NotBlank String isbn,
-		@Positive int totalCopies
+		@NotBlank(message = "El titulo es obligatorio")
+		String title,
+		@NotBlank(message = "El autor es obligatorio")
+		String author,
+		@NotBlank(message = "El codigo ISBN es obligatorio")
+		String isbn,
+		@Positive(message = "La cantidad de ejemplares debe ser mayor a 0")
+		int totalCopies
 ) {}
