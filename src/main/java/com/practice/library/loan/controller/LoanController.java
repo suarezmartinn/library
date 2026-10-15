@@ -47,13 +47,13 @@ public class LoanController {
 		return ResponseEntity.ok(loanMapper.toResponse(returned));
 	}
 	
-	@GetMapping("/getOverdue")
+	@GetMapping("/overdue")
 	public ResponseEntity<List<LoanResponse>> getOverdueLoans() {
 		
 		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getOverdueLoans()));
 	}
 	
-	@GetMapping("/getLoansByMember/{memberId}")
+	@GetMapping("{memberId}")
 	public ResponseEntity<List<LoanResponse>> getLoansByMember(@PathVariable Long memberId) {
 		
 		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getLoansByMember(memberId)));

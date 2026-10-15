@@ -59,7 +59,7 @@ public class Book {
 		this.availableCopies = availableCopies;
 	}
 	
-	public Boolean hasAvailableCopies() {
+	public boolean hasAvailableCopies() {
 		return availableCopies > 0;
 	}	
 	public void increaseAvailableCopies() {

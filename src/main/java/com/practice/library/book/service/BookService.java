@@ -1,6 +1,5 @@
 package com.practice.library.book.service;
 
-import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -37,8 +36,7 @@ public class BookService {
 	
 	public Book update(Long id, UpdateBookRequest request) {
 		
-		Book bookInDb = bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
+		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
 			throw new BusinessRuleException("La cantidad total de ejemplares no puede ser menor a la actualmente prestada.");
 
@@ -59,8 +57,7 @@ public class BookService {
 	
 	public void delete (Long id) {
 		
-		Book bookInDb = bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
+		Book bookInDb = get(id);
 		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
 			throw new BusinessRuleException("No se puede eliminar un libro con ejemplares a préstamo.");
 
@@ -69,8 +66,7 @@ public class BookService {
 	
 	public Book returnCopy(Long id) {
 		
-		Book bookInDb = bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
+		Book bookInDb = get(id);
 		bookInDb.increaseAvailableCopies();
 		
 		return bookRepository.save(bookInDb);

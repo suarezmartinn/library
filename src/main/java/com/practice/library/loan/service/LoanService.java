@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.practice.library.book.domain.Book;
-import com.practice.library.book.dto.BookMapper;
 import com.practice.library.book.service.BookService;
 import com.practice.library.common.exception.BusinessRuleException;
 import com.practice.library.common.exception.ResourceNotFoundException;
@@ -32,8 +31,8 @@ public class LoanService {
 	private final BookService bookService;
 	private final MemberService memberService;
 	
-	public LoanService(LoanRepository loanRepository, LoanMapper loanMapper, BookService bookService,
-			BookMapper bookMapper, MemberService memberService) {
+	public LoanService(LoanRepository loanRepository, LoanMapper loanMapper, BookService bookService, 
+			MemberService memberService) {
 		
 		this.loanRepository = loanRepository;
 		this.loanMapper = loanMapper;
@@ -62,24 +61,30 @@ public class LoanService {
 		Book book = bookService.get(request.bookId());
 		Member member = memberService.get(request.memberId());
 		
-		if(!memberService.isActive(member))
-			throw new BusinessRuleException("Socio inactivo.");
-		
 		Loan loan = loanMapper.toEntity(request);
 		if(loan.getExpectedReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("La fecha de devolución del préstamo no puede ser anterior a la fecha efectiva del mismo.");
+			throw new BusinessRuleException("La fecha esperada de devolución no puede ser anterior a la fecha del préstamo.");
+		if(loan.getActualReturnDate() != null && loan.getActualReturnDate().isBefore(loan.getLoanDate()))
+			throw new BusinessRuleException("La fecha efectiva de devolución no puede ser anterior a la fecha del préstamo.");
 		
-		loan.setBook(book);
-		loan.setMember(member);
+		boolean returned = loan.getActualReturnDate() != null;
 		
-		if(loan.getActualReturnDate() != null)
-				loan.markAsReturned();
-		else if(loan.getExpectedReturnDate().isBefore(LocalDate.now()))
-			loan.markAsOverdue();
-		else
-			loan.markAsActive();
+		if (!returned && !member.isActive())
+		    throw new BusinessRuleException("Socio inactivo.");
 
-		bookService.loanCopy(book);
+		if (returned) {
+		    loan.markAsReturned();
+		} else {
+		    if (loan.getExpectedReturnDate().isBefore(LocalDate.now()))
+		        loan.markAsOverdue();
+		    else
+		        loan.markAsActive();
+		    
+		    book = bookService.loanCopy(book);
+		}
+		
+		loan.setMember(member);
+		loan.setBook(book);
 
 		return loanRepository.save(loan);
 	}

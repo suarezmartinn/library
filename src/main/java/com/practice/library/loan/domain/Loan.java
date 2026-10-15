@@ -76,9 +76,6 @@ public class Loan {
 		return book;
 	}
 	
-	public Boolean isOverdue() {
-		return status == LoanStatus.OVERDUE;
-	}	
 	public void markAsReturned() {
 		status = LoanStatus.RETURNED;
 	}

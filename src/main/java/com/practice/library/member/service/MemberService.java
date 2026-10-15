@@ -36,8 +36,7 @@ public class MemberService {
 	
 	public Member update(Long id, UpdateMemberRequest request) {
 		
-		Member memberInDb = memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));
+		Member memberInDb = get(id);
 		memberMapper.updateMember(memberInDb, request);
 		
 		return memberRepository.save(memberInDb);
@@ -55,8 +54,7 @@ public class MemberService {
 	
 	public Member activate(Long id) {
 		
-		Member memberInDb = memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));		
+		Member memberInDb = get(id);		
 		memberInDb.activate();
 		
 		return memberRepository.save(memberInDb);
@@ -64,17 +62,12 @@ public class MemberService {
 	
 	public Member suspend(Long id) {
 		
-		Member memberInDb = memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));		
+		Member memberInDb = get(id);		
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
 			throw new BusinessRuleException("No se puede dar de baja un socio con préstamos activos.");
 			
 		memberInDb.suspend();
 		
 		return memberRepository.save(memberInDb);
-	}
-	
-	public boolean isActive(Member member) {
-		return member.isActive();
 	}
 }

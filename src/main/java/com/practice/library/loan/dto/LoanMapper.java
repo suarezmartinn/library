@@ -23,6 +23,7 @@ public class LoanMapper {
 				loan.getId(),
 				loan.getLoanDate(),
 				loan.getExpectedReturnDate(),
+				loan.getActualReturnDate(),
 				loan.getStatus(),
 				loan.getMember().getId(),
 				loan.getBook().getId());

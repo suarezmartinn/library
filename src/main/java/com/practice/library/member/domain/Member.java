@@ -56,7 +56,7 @@ public class Member {
 		this.status = status;
 	}
 	
-	public Boolean isActive() {
+	public boolean isActive() {
 		return status == MemberStatus.ACTIVE;
 	}
 	public void suspend() {
