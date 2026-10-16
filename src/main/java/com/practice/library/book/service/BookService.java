@@ -51,6 +51,13 @@ public class BookService {
 				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
 	}
 	
+	public List<Book> search(String title, String author) {
+		
+		return bookRepository.findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCase(
+				title == null ? "" : title.trim(),
+				author == null ? "" : author.trim());
+	}
+	
 	public List<Book> getAll() {
 		return bookRepository.findAll();
 	}

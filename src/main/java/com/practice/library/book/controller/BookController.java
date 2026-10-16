@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.practice.library.book.domain.Book;
@@ -54,6 +55,14 @@ public class BookController {
 	public ResponseEntity<BookResponse> get(@PathVariable Long id) {
 		
 		return ResponseEntity.ok(bookMapper.toResponse(bookService.get(id)));
+	}
+	
+	@GetMapping("/search")
+	public ResponseEntity<List<BookResponse>> search(
+			@RequestParam(required = false) String title, 
+			@RequestParam(required = false) String author) {
+		
+		return ResponseEntity.ok(bookMapper.toListResponse(bookService.search(title, author)));
 	}
 	
 	@GetMapping
