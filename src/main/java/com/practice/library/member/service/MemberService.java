@@ -28,8 +28,7 @@ public class MemberService {
 	
 	public Member create(Member newMember) {
 
-		if(memberRepository.existsByEmail(newMember.getEmail()))
-			throw new BusinessRuleException("Ya existe un socio con el email: " + newMember.getEmail());
+		assertEmailAvailable(newMember.getEmail());
 		
 		return memberRepository.save(newMember);
 	}
@@ -37,6 +36,11 @@ public class MemberService {
 	public Member update(Long id, UpdateMemberRequest request) {
 		
 		Member memberInDb = get(id);
+		
+		if(memberInDb.getEmail() != request.email()) {
+			assertEmailAvailable(request.email());
+		}
+		
 		memberMapper.updateMember(memberInDb, request);
 		
 		return memberRepository.save(memberInDb);
@@ -69,5 +73,11 @@ public class MemberService {
 		memberInDb.suspend();
 		
 		return memberRepository.save(memberInDb);
+	}
+	
+	public void assertEmailAvailable(String email) {
+		if(memberRepository.existsByEmail(email)) {
+			throw new BusinessRuleException("Ya existe un socio con el email: " + email);
+		}
 	}
 }

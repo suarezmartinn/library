@@ -13,8 +13,8 @@ public class MemberMapper {
 
 	public Member toEntity(CreateMemberRequest request) {
 		Member member = new Member();
-		member.setName(request.name());
-		member.setEmail(request.email());
+		member.setName(request.name().trim());
+		member.setEmail(request.email().trim().toLowerCase());
 		member.setStatus(MemberStatus.ACTIVE);
 		member.setRegistrationDate(request.registrationDate() != null ? request.registrationDate() :  LocalDate.now());
 		return member;
@@ -31,7 +31,7 @@ public class MemberMapper {
 	}
 	
 	public void updateMember(Member member, UpdateMemberRequest request) {
-		member.setName(request.name());
-		member.setEmail(request.email());
+		member.setName(request.name().trim());
+		member.setEmail(request.email().trim().toLowerCase());
 	}
 }

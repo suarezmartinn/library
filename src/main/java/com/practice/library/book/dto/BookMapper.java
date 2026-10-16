@@ -11,9 +11,9 @@ public class BookMapper {
 
 	public Book toEntity(CreateBookRequest request) {
 	    Book book = new Book();
-	    book.setTitle(request.title());
-	    book.setAuthor(request.author());
-	    book.setIsbn(request.isbn());
+	    book.setTitle(request.title().trim());
+	    book.setAuthor(request.author().trim());
+	    book.setIsbn(request.isbn().trim());
 	    book.setTotalCopies(request.totalCopies());
 	    book.setAvailableCopies(request.totalCopies());
 	    
@@ -31,9 +31,9 @@ public class BookMapper {
 	}
 	
 	public void updateBook(Book book, UpdateBookRequest request) {
-		book.setTitle(request.title());
-		book.setAuthor(request.author());
-		book.setIsbn(request.isbn());
+		book.setTitle(request.title().trim());
+		book.setAuthor(request.author().trim());
+		book.setIsbn(request.isbn().trim());
 		book.updateAvailableCopies(request.totalCopies());
 		book.setTotalCopies(request.totalCopies());
 	}

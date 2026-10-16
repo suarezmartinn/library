@@ -28,8 +28,7 @@ public class BookService {
 	
 	public Book create(Book newBook) {
 		
-		if(bookRepository.existsByIsbn(newBook.getIsbn()))
-			throw new BusinessRuleException("Ya existe un libro con el código ISBN informado.");
+		assertIsbnAvailable(newBook.getIsbn());
 		
 		return bookRepository.save(newBook);
 	}
@@ -39,6 +38,9 @@ public class BookService {
 		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
 			throw new BusinessRuleException("La cantidad total de ejemplares no puede ser menor a la actualmente prestada.");
+		if(bookInDb.getIsbn() != request.isbn()) {
+			assertIsbnAvailable(request.isbn());
+		}
 
 		bookMapper.updateBook(bookInDb, request);
 
@@ -86,5 +88,10 @@ public class BookService {
 		
 		book.decreaseAvailableCopies();
 		return bookRepository.save(book);
+	}
+	
+	private void assertIsbnAvailable(String isbn) {
+		if(bookRepository.existsByIsbn(isbn))
+			throw new BusinessRuleException("Ya existe un libro con el código ISBN informado.");
 	}
 }
