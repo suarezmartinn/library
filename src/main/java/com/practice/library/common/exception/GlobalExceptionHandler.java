@@ -3,6 +3,8 @@ package com.practice.library.common.exception;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,11 +12,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import com.practice.library.common.dto.CustomErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 	
 	@ExceptionHandler(BusinessRuleException.class)
 	public ResponseEntity<CustomErrorResponse> handleBusinessRule(BusinessRuleException ex, WebRequest request) {
@@ -55,13 +60,29 @@ public class GlobalExceptionHandler {
 	
 	@ExceptionHandler(DataIntegrityViolationException.class)
 	public ResponseEntity<CustomErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
+		
+		logger.warn("Violación de integridad de datos: {}", ex.getMostSpecificCause().getMessage());
+		logger.debug("Violación de integridad de datos - detalle completo: ", ex);
+		
 		CustomErrorResponse body = new CustomErrorResponse (
 				LocalDateTime.now(),
 				HttpStatus.CONFLICT.value(),
-				ex.getMessage(),
+				"La operación no pudo completarse porque atenta contra"
+				+ " la integridad de los datos (ej: valor duplicado o registro relacionado).",
 				request.getDescription(false)
 		);
 		
 		return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+	}
+	
+	public ResponseEntity<CustomErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException ex, WebRequest request) {
+		CustomErrorResponse body = new CustomErrorResponse (
+				LocalDateTime.now(),
+				HttpStatus.BAD_REQUEST.value(),
+				ex.getMessage(),
+				request.getDescription(false)
+		);
+		
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
 	}
 }
