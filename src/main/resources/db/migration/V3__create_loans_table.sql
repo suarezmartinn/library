@@ -1,4 +1,4 @@
-CREATE TABLE loans (
+CREATE TABLE IF NOT EXISTS loans (
 	id BIGSERIAL PRIMARY KEY NOT NULL,
 	loan_date DATE NOT NULL,
 	expected_return_date DATE NOT NULL,
