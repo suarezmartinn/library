@@ -33,7 +33,7 @@ public class MemberService {
 		return memberRepository.save(newMember);
 	}
 	
-	public Member update(Long id, UpdateMemberRequest request) {
+	public Member update(long id, UpdateMemberRequest request) {
 		
 		Member memberInDb = get(id);
 		
@@ -46,7 +46,7 @@ public class MemberService {
 		return memberRepository.save(memberInDb);
 	}
 	
-	public Member get(Long id) {
+	public Member get(long id) {
 		
 		return memberRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));
@@ -64,7 +64,7 @@ public class MemberService {
 		return memberRepository.save(memberInDb);
 	}
 	
-	public Member suspend(Long id) {
+	public Member suspend(long id) {
 		
 		Member memberInDb = get(id);		
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))

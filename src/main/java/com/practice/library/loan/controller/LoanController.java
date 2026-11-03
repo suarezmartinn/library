@@ -41,7 +41,7 @@ public class LoanController {
 	}
 
 	@PostMapping("/{id}/return")
-	public ResponseEntity<LoanResponse> markAsReturned(@PathVariable Long id) {
+	public ResponseEntity<LoanResponse> markAsReturned(@PathVariable long id) {
 		
 		Loan returned = loanService.markAsReturned(id);
 		
@@ -55,7 +55,7 @@ public class LoanController {
 	}
 	
 	@GetMapping
-	public ResponseEntity<List<LoanResponse>> getLoansByMember(@RequestParam Long memberId) {
+	public ResponseEntity<List<LoanResponse>> getLoansByMember(@RequestParam long memberId) {
 		
 		return ResponseEntity.ok(loanMapper.toListResponse(loanService.getLoansByMember(memberId)));
 	}

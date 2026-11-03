@@ -10,5 +10,9 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
 	boolean existsByIsbn(String isbn);
 	
-	List<Book> findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCase(String title, String author);
+	Book findByIdAndDeletedFalse(Long id);
+	
+	List<Book> findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCaseAndDeletedFalse(String title, String author);
+	
+	List<Book> findByDeletedFalse();
 }

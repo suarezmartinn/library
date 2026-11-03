@@ -43,14 +43,14 @@ public class MemberController {
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<MemberResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateMemberRequest request) {
+	public ResponseEntity<MemberResponse> update(@PathVariable long id, @Valid @RequestBody UpdateMemberRequest request) {
 		
 		Member updated = memberService.update(id, request);
 		return ResponseEntity.ok(memberMapper.toResponse(updated));
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<MemberResponse> get(@PathVariable Long id) {
+	public ResponseEntity<MemberResponse> get(@PathVariable long id) {
 		
 		Member memberInDb = memberService.get(id);
 		return ResponseEntity.ok(memberMapper.toResponse(memberInDb));
@@ -63,14 +63,14 @@ public class MemberController {
 	}
 	
 	@PostMapping("/{id}/activate")
-	public ResponseEntity<MemberResponse> activate(@PathVariable Long id) {
+	public ResponseEntity<MemberResponse> activate(@PathVariable long id) {
 		
 		Member activatedMember = memberService.activate(id);
 		return ResponseEntity.ok(memberMapper.toResponse(activatedMember));
 	}
 	
 	@PostMapping("/{id}/suspend")
-	public ResponseEntity<MemberResponse> suspend(@PathVariable Long id) {
+	public ResponseEntity<MemberResponse> suspend(@PathVariable long id) {
 		
 		Member suspendedMember = memberService.suspend(id);
 		return ResponseEntity.ok(memberMapper.toResponse(suspendedMember));

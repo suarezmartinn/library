@@ -33,47 +33,62 @@ public class BookService {
 		return bookRepository.save(newBook);
 	}
 	
-	public Book update(Long id, UpdateBookRequest request) {
+	public Book update(long id, UpdateBookRequest request) {
 		
 		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
 			throw new BusinessRuleException("La cantidad total de ejemplares no puede ser menor a la actualmente prestada.");
-		if(bookInDb.getIsbn() != request.isbn()) {
+		if(bookInDb.getIsbn() != request.isbn())
 			assertIsbnAvailable(request.isbn());
-		}
 
 		bookMapper.updateBook(bookInDb, request);
 
 		return bookRepository.save(bookInDb);
 	}
 	
-	public Book get(Long id) {
+	public Book get(long id) {
 		
-		return bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
+		Book bookInDb = findOrThrow(id);
+		if(bookInDb.isDeleted())
+			throw new BusinessRuleException("El libro se encuentra dado de baja de nuestro catálogo.");
+		
+		return bookInDb;
 	}
 	
 	public List<Book> search(String title, String author) {
 		
-		return bookRepository.findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCase(
+		return bookRepository.findByTitleContainingIgnoreCaseAndAuthorContainingIgnoreCaseAndDeletedFalse(
 				title == null ? "" : title.trim(),
 				author == null ? "" : author.trim());
 	}
 	
 	public List<Book> getAll() {
-		return bookRepository.findAll();
+		return bookRepository.findByDeletedFalse();
 	}
 	
-	public void delete (Long id) {
+	public void delete(long id) {
 		
 		Book bookInDb = get(id);
 		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
 			throw new BusinessRuleException("No se puede eliminar un libro con ejemplares a préstamo.");
+		
+		bookInDb.delete();
 
-		bookRepository.delete(bookInDb);
+		bookRepository.save(bookInDb);
 	}
 	
-	public Book returnCopy(Long id) {
+	public Book recover(long id) {
+		
+		Book bookInDb = findOrThrow(id);
+		if(!bookInDb.isDeleted())
+			throw new BusinessRuleException("El libro está dado de alta.");
+		
+		bookInDb.undelete();
+		
+		return bookRepository.save(bookInDb);
+	}
+	
+	public Book returnCopy(long id) {
 		
 		Book bookInDb = get(id);
 		bookInDb.increaseAvailableCopies();
@@ -88,6 +103,11 @@ public class BookService {
 		
 		book.decreaseAvailableCopies();
 		return bookRepository.save(book);
+	}
+	
+	private Book findOrThrow(long id) {
+		return bookRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
 	}
 	
 	private void assertIsbnAvailable(String isbn) {

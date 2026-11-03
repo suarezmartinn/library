@@ -41,7 +41,7 @@ public class LoanService {
 	}
 	
 	@Transactional
-	public Loan markAsReturned(Long id) {
+	public Loan markAsReturned(long id) {
 		
 		Loan loan = loanRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Préstamo inexistente."));
@@ -93,7 +93,7 @@ public class LoanService {
 		return loanRepository.findByStatus(LoanStatus.OVERDUE);
 	}
 	
-	public List<Loan> getLoansByMember(Long memberId) {
+	public List<Loan> getLoansByMember(long memberId) {
 		
 		Member member = memberService.get(memberId);
 		return loanRepository.findByMember(member);

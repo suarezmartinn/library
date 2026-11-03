@@ -24,6 +24,8 @@ public class Book {
 	private int totalCopies;
 	@Column(nullable = false)
 	private int availableCopies;
+	@Column(nullable = false)
+	private boolean deleted = false;
 	
 	public Long getId() {
 		return id;
@@ -70,5 +72,14 @@ public class Book {
 	}
 	public void updateAvailableCopies(int newTotal) {
 		this.availableCopies = this.getAvailableCopies() + (newTotal - this.getTotalCopies());
+	}
+	public void delete() {
+		this.deleted = true;
+	}
+	public void undelete() {
+		this.deleted = false;
+	}
+	public boolean isDeleted() {
+		return deleted == true;
 	}
 }

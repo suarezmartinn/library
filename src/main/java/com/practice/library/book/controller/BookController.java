@@ -45,14 +45,14 @@ public class BookController {
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<BookResponse> update(@PathVariable Long id, @Valid @RequestBody UpdateBookRequest request) {
+	public ResponseEntity<BookResponse> update(@PathVariable long id, @Valid @RequestBody UpdateBookRequest request) {
 		
 		Book updated = bookService.update(id, request);
 		return ResponseEntity.ok(bookMapper.toResponse(updated));
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<BookResponse> get(@PathVariable Long id) {
+	public ResponseEntity<BookResponse> get(@PathVariable long id) {
 		
 		return ResponseEntity.ok(bookMapper.toResponse(bookService.get(id)));
 	}
@@ -72,9 +72,15 @@ public class BookController {
 	}
 	
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id) {
+	public ResponseEntity<Void> delete(@PathVariable long id) {
 		
 		bookService.delete(id);
 		return ResponseEntity.noContent().build();
+	}
+	
+	@PostMapping("/{id}/recover")
+	public ResponseEntity<BookResponse> recover(@PathVariable long id) {
+		
+		return ResponseEntity.ok(bookMapper.toResponse(bookService.recover(id)));
 	}
 }
