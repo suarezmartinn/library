@@ -1,7 +1,8 @@
 package com.practice.library.common.exception;
 
-public class BusinessRuleException extends RuntimeException {
-	public BusinessRuleException(String message) {
-		super(message);
+public class BusinessRuleException extends CustomException {
+	
+	public BusinessRuleException(String code, Object[] args) {
+		super(code, args);
 	}
 }

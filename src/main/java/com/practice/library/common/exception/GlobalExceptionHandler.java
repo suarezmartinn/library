@@ -1,88 +1,132 @@
 package com.practice.library.common.exception;
 
-import java.time.LocalDateTime;
-import java.util.stream.Collectors;
+import java.net.URI;
+import java.util.Map;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
-
-import com.practice.library.common.dto.CustomErrorResponse;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	
 	private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 	
+	@Autowired
+	private MessageSource messageSource;
+	
 	@ExceptionHandler(BusinessRuleException.class)
-	public ResponseEntity<CustomErrorResponse> handleBusinessRule(BusinessRuleException ex, WebRequest request) {
-		CustomErrorResponse body = new CustomErrorResponse(
-	            LocalDateTime.now(),
-	            HttpStatus.BAD_REQUEST.value(),
-	            ex.getMessage(),
-	            request.getDescription(false)
-	        );
-	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+	public ProblemDetail handleBusinessRule(BusinessRuleException ex) {
+		
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				messageSource.getMessage(ex.getCode(), ex.getArgs(), null));
+		problemDetail.setTitle(messageSource.getMessage("business.rule.exception.title", null, null));
+		problemDetail.setType(URI.create("/errors/business-rule"));
+		
+		return problemDetail;
 	}
 	
 	@ExceptionHandler(ResourceNotFoundException.class)
-	public ResponseEntity<CustomErrorResponse> handleResourceNotFound(ResourceNotFoundException ex, WebRequest request) {
-		CustomErrorResponse body = new CustomErrorResponse(
-	            LocalDateTime.now(),
-	            HttpStatus.NOT_FOUND.value(),
-	            ex.getMessage(),
-	            request.getDescription(false)
-	        );
-	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+	public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
+		
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+				messageSource.getMessage(ex.getCode(), ex.getArgs(), null));
+		problemDetail.setTitle(messageSource.getMessage("resource.not.found.exception.title", null, null));
+		problemDetail.setType(URI.create("/errors/resource-not-found"));
+        
+		return problemDetail;
 	}
 	
-	@ExceptionHandler(MethodArgumentNotValidException.class)
-	public ResponseEntity<CustomErrorResponse> handleValidation(MethodArgumentNotValidException ex, WebRequest request) {
-		String message = ex.getBindingResult().getFieldErrors().stream()
-	            .map(error -> error.getField() + ": " + error.getDefaultMessage())
-	            .collect(Collectors.joining(" | "));
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(
+	        MethodArgumentNotValidException ex,
+	        HttpHeaders headers,
+	        HttpStatusCode status,
+	        WebRequest request) {
 
-	        CustomErrorResponse body = new CustomErrorResponse(
-	            LocalDateTime.now(),
-	            HttpStatus.BAD_REQUEST.value(),
-	            message,
-	            request.getDescription(false)
-	        );
-	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+	    ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status,
+	    		messageSource.getMessage("validation.exception.detail", null, null));
+
+	    problemDetail.setTitle(messageSource.getMessage("validation.exception.title", null, null));
+
+	    var errors = ex.getBindingResult()
+	            .getFieldErrors()
+	            .stream()
+	            .map(error -> Map.of(
+	                    "field", error.getField(),
+	                    "message", Objects.requireNonNullElse(error.getDefaultMessage(), 
+	                    		messageSource.getMessage("validation.exception.default.message", null, null)))).toList();
+	    problemDetail.setProperty("errors", errors);
+	    problemDetail.setType(URI.create("/errors/not-valid"));
+
+	    return handleExceptionInternal(
+	            ex,
+	            problemDetail,
+	            headers,
+	            status,
+	            request
+	    );
+	}
+	
+	@Override
+	protected ResponseEntity<Object> handleHandlerMethodValidationException(
+			HandlerMethodValidationException ex,
+	        HttpHeaders headers,
+	        HttpStatusCode status,
+	        WebRequest request) {
+
+	    ProblemDetail problemDetail = ex.getBody();
+	    problemDetail.setTitle(messageSource.getMessage("validation.exception.title", null, null));
+	    problemDetail.setDetail(messageSource.getMessage("validation.exception.detail", null, null));
+	    problemDetail.setType(URI.create("/errors/not-valid"));
+
+	    return handleExceptionInternal(
+	            ex,
+	            problemDetail,
+	            headers,
+	            status,
+	            request
+	    );
 	}
 	
 	@ExceptionHandler(DataIntegrityViolationException.class)
-	public ResponseEntity<CustomErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
+	public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
 		
-		logger.warn("Violación de integridad de datos: {}", ex.getMostSpecificCause().getMessage());
-		logger.debug("Violación de integridad de datos - detalle completo: ", ex);
+		logger.warn(messageSource.getMessage("data.integrity.violation.exception.message", null, null));
+		logger.debug(messageSource.getMessage("data.integrity.violation.exception.message", null, null), ex);
 		
-		CustomErrorResponse body = new CustomErrorResponse (
-				LocalDateTime.now(),
-				HttpStatus.CONFLICT.value(),
-				"La operación no pudo completarse porque atenta contra"
-				+ " la integridad de los datos (ej: valor duplicado o registro relacionado).",
-				request.getDescription(false)
-		);
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, 
+				messageSource.getMessage("data.integrity.violation.detail", null, null));
+		problemDetail.setTitle(messageSource.getMessage("data.integrity.violation.exception.title", null, null));
+		problemDetail.setType(URI.create("/errors/data-integrity"));
 		
-		return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+		return problemDetail;
 	}
 	
-	public ResponseEntity<CustomErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException ex, WebRequest request) {
-		CustomErrorResponse body = new CustomErrorResponse (
-				LocalDateTime.now(),
-				HttpStatus.BAD_REQUEST.value(),
-				ex.getMessage(),
-				request.getDescription(false)
-		);
+	@ExceptionHandler(Exception.class)
+	public ProblemDetail handleUnexpectedException(Exception ex) {
 		
-		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+		logger.error(messageSource.getMessage("unexpected.exception.message", null, null), ex);
+		
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+				messageSource.getMessage("unexpected.exception.detail", null, null));
+		problemDetail.setTitle(messageSource.getMessage("unexpected.exception.title", null, null));
+		problemDetail.setType(URI.create("/errors/unexpected-error"));
+		
+		return problemDetail;
 	}
 }

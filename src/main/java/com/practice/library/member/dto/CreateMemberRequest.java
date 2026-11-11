@@ -7,11 +7,11 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 
 public record CreateMemberRequest(
-		@NotBlank(message = "El nombre no puede estar vacío")
+		@NotBlank(message = "{member.missing.name}")
 		String name,
-		@NotBlank(message = "El email es obligatorio")
-		@Email(message = "El formato del email debe ser nombre@dominio")
+		@NotBlank(message = "{member.missing.email}")
+		@Email(message = "{member.wrong.email}")
 		String email,
-		@PastOrPresent(message = "La fecha de alta debe ser igual o anterior a la fecha actual")
+		@PastOrPresent(message = "{member.wrong.date}")
 		LocalDate registrationDate
 ) {}

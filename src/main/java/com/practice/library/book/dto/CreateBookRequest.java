@@ -4,12 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
 public record CreateBookRequest(
-		@NotBlank(message = "El titulo es obligatorio")
+		@NotBlank(message = "{book.missing.title}")
 		String title,
-		@NotBlank(message = "El autor es obligatorio")
+		@NotBlank(message = "{book.missing.author}")
 		String author,
-		@NotBlank(message = "El codigo ISBN es obligatorio")
+		@NotBlank(message = "{book.missing.isbn}")
 		String isbn,
-		@Positive(message = "La cantidad de ejemplares debe ser mayor a 0")
+		@Positive(message = "{book.negative.copies}")
 		int totalCopies
 ) {}

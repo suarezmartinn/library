@@ -4,9 +4,9 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public record UpdateMemberRequest(
-	@NotBlank(message = "El nombre no puede estar vacío")
+	@NotBlank(message = "{member.missing.name}")
 	String name,
-	@NotBlank(message = "El email es obligatorio")
-	@Email(message = "El formato del email debe ser nombre@dominio")
+	@NotBlank(message = "{member.missing.email}")
+	@Email(message = "{member.wrong.email}")
 	String email
 ) {}

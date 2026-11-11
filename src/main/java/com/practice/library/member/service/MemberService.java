@@ -49,7 +49,7 @@ public class MemberService {
 	public Member get(long id) {
 		
 		return memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Socio inexistente."));
+				.orElseThrow(() -> new ResourceNotFoundException("{member.not.exists}"));
 	}
 	
 	public List<Member> getAll() {
@@ -68,7 +68,7 @@ public class MemberService {
 		
 		Member memberInDb = get(id);		
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("No se puede dar de baja un socio con préstamos activos.");
+			throw new BusinessRuleException("{member.cant.delete}");
 			
 		memberInDb.suspend();
 		
@@ -77,7 +77,7 @@ public class MemberService {
 	
 	public void assertEmailAvailable(String email) {
 		if(memberRepository.existsByEmail(email)) {
-			throw new BusinessRuleException("Ya existe un socio con el email: " + email);
+			throw new BusinessRuleException("{member.already.exists}" + email);
 		}
 	}
 }

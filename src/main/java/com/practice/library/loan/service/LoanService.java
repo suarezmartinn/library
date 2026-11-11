@@ -44,9 +44,9 @@ public class LoanService {
 	public Loan markAsReturned(long id) {
 		
 		Loan loan = loanRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Préstamo inexistente."));
+				.orElseThrow(() -> new ResourceNotFoundException("loan.not.exists", null));
 		if(loan.getStatus() == LoanStatus.RETURNED)
-			throw new BusinessRuleException("El libro ya fue devuelto.");
+			throw new BusinessRuleException("loan.already.cancelled", null);
 		
 		bookService.returnCopy(loan.getBook().getId());
 		loan.markAsReturned();
@@ -63,14 +63,14 @@ public class LoanService {
 		
 		Loan loan = loanMapper.toEntity(request);
 		if(loan.getExpectedReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("La fecha esperada de devolución no puede ser anterior a la fecha del préstamo.");
+			throw new BusinessRuleException("{loan.invalid.expected.returndate}");
 		if(loan.getActualReturnDate() != null && loan.getActualReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("La fecha efectiva de devolución no puede ser anterior a la fecha del préstamo.");
+			throw new BusinessRuleException("{loan.invalid.returndate}");
 		
 		boolean returned = loan.getActualReturnDate() != null;
 		
 		if (!returned && !member.isActive())
-		    throw new BusinessRuleException("Socio inactivo.");
+		    throw new BusinessRuleException("{member.not.active}");
 
 		if (returned) {
 		    loan.markAsReturned();
@@ -107,6 +107,6 @@ public class LoanService {
 			loan.markAsOverdue();		
 		loanRepository.saveAll(loansToUpdate);
 		
-		logger.info("Se actualizaron {} préstamos a estado OVERDUE", loansToUpdate.size());
+		logger.info("{loan.changed.status}", loansToUpdate.size());
 	}
 }

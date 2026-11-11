@@ -6,14 +6,14 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 
 public record CreateLoanRequest(
-		@NotNull(message = "Debe especificar el ID del libro a devolver.")
+		@NotNull(message = "{loan.missing.book.id}")
 		Long bookId,
-		@NotNull(message = "Debe especificar el ID del socio que realiza la devolución.")
+		@NotNull(message = "{loan.missing.member.id}")
 		Long memberId,
-		@PastOrPresent(message = "La fecha del préstamo no puede ser posterior a hoy.")
+		@PastOrPresent(message = "")
 		LocalDate loanDate,
-		@NotNull(message = "La fecha esperada de devolución no puede estar vacía.")
+		@NotNull(message = "{loan.missing.expectedreturndate}")
 		LocalDate expectedReturnDate,
-		@PastOrPresent(message = "La fecha efectiva de devolución no puede ser posterior a hoy.")
+		@PastOrPresent(message = "{loan.wrong.actualreturndate}")
 		LocalDate actualReturnDate
 ) {}

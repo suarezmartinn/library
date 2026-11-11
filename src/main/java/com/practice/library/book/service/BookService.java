@@ -37,7 +37,7 @@ public class BookService {
 		
 		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
-			throw new BusinessRuleException("La cantidad total de ejemplares no puede ser menor a la actualmente prestada.");
+			throw new BusinessRuleException("{book.copies.notvalid}");
 		if(bookInDb.getIsbn() != request.isbn())
 			assertIsbnAvailable(request.isbn());
 
@@ -50,7 +50,7 @@ public class BookService {
 		
 		Book bookInDb = findOrThrow(id);
 		if(bookInDb.isDeleted())
-			throw new BusinessRuleException("El libro se encuentra dado de baja de nuestro catálogo.");
+			throw new BusinessRuleException("{book.deleted}");
 		
 		return bookInDb;
 	}
@@ -70,7 +70,7 @@ public class BookService {
 		
 		Book bookInDb = get(id);
 		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("No se puede eliminar un libro con ejemplares a préstamo.");
+			throw new BusinessRuleException("{book.has.loaned.copies}");
 		
 		bookInDb.delete();
 
@@ -81,7 +81,7 @@ public class BookService {
 		
 		Book bookInDb = findOrThrow(id);
 		if(!bookInDb.isDeleted())
-			throw new BusinessRuleException("El libro está dado de alta.");
+			throw new BusinessRuleException("{book.not.deleted}");
 		
 		bookInDb.undelete();
 		
@@ -99,7 +99,7 @@ public class BookService {
 	public Book loanCopy(Book book) {
 		
 		if(!book.hasAvailableCopies())
-			throw new BusinessRuleException("No tenemos copias disponibles para el libro solicitado.");
+			throw new BusinessRuleException("{book.no.copies.available}");
 		
 		book.decreaseAvailableCopies();
 		return bookRepository.save(book);
@@ -107,11 +107,11 @@ public class BookService {
 	
 	private Book findOrThrow(long id) {
 		return bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("Libro inexistente."));
+				.orElseThrow(() -> new ResourceNotFoundException("{book.not.exists}"));
 	}
 	
 	private void assertIsbnAvailable(String isbn) {
 		if(bookRepository.existsByIsbn(isbn))
-			throw new BusinessRuleException("Ya existe un libro con el código ISBN informado.");
+			throw new BusinessRuleException("{book.already.exists}");
 	}
 }
