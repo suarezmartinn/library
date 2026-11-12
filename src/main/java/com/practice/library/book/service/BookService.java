@@ -37,7 +37,7 @@ public class BookService {
 		
 		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
-			throw new BusinessRuleException("{book.copies.notvalid}");
+			throw new BusinessRuleException("book.copies.notvalid", null);
 		if(bookInDb.getIsbn() != request.isbn())
 			assertIsbnAvailable(request.isbn());
 
@@ -50,7 +50,7 @@ public class BookService {
 		
 		Book bookInDb = findOrThrow(id);
 		if(bookInDb.isDeleted())
-			throw new BusinessRuleException("{book.deleted}");
+			throw new BusinessRuleException("book.deleted", null);
 		
 		return bookInDb;
 	}
@@ -70,7 +70,7 @@ public class BookService {
 		
 		Book bookInDb = get(id);
 		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("{book.has.loaned.copies}");
+			throw new BusinessRuleException("book.has.loaned.copies", null);
 		
 		bookInDb.delete();
 
@@ -81,7 +81,7 @@ public class BookService {
 		
 		Book bookInDb = findOrThrow(id);
 		if(!bookInDb.isDeleted())
-			throw new BusinessRuleException("{book.not.deleted}");
+			throw new BusinessRuleException("book.not.deleted", null);
 		
 		bookInDb.undelete();
 		
@@ -99,7 +99,7 @@ public class BookService {
 	public Book loanCopy(Book book) {
 		
 		if(!book.hasAvailableCopies())
-			throw new BusinessRuleException("{book.no.copies.available}");
+			throw new BusinessRuleException("book.no.copies.available", null);
 		
 		book.decreaseAvailableCopies();
 		return bookRepository.save(book);
@@ -107,11 +107,11 @@ public class BookService {
 	
 	private Book findOrThrow(long id) {
 		return bookRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("{book.not.exists}"));
+				.orElseThrow(() -> new ResourceNotFoundException("book.not.exists", null));
 	}
 	
 	private void assertIsbnAvailable(String isbn) {
 		if(bookRepository.existsByIsbn(isbn))
-			throw new BusinessRuleException("{book.already.exists}");
+			throw new BusinessRuleException("book.already.exists", null);
 	}
 }

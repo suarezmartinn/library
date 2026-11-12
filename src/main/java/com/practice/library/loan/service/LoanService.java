@@ -63,14 +63,14 @@ public class LoanService {
 		
 		Loan loan = loanMapper.toEntity(request);
 		if(loan.getExpectedReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("{loan.invalid.expected.returndate}");
+			throw new BusinessRuleException("loan.invalid.expected.returndate", null);
 		if(loan.getActualReturnDate() != null && loan.getActualReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("{loan.invalid.returndate}");
+			throw new BusinessRuleException("loan.invalid.returndate", null);
 		
 		boolean returned = loan.getActualReturnDate() != null;
 		
 		if (!returned && !member.isActive())
-		    throw new BusinessRuleException("{member.not.active}");
+		    throw new BusinessRuleException("member.not.active", null);
 
 		if (returned) {
 		    loan.markAsReturned();
