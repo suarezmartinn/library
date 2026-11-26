@@ -27,6 +27,15 @@ public class Book {
 	@Column(nullable = false)
 	private boolean deleted = false;
 	
+	public Book() {}
+	public Book(long id, String title, String author, String isbn, int totalCopies) {
+		this.id = id;
+		this.title = title;
+		this.author = author;
+		this.isbn = isbn;
+		this.totalCopies = totalCopies;
+	}
+	
 	public Long getId() {
 		return id;
 	}	

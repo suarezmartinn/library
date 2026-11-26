@@ -56,7 +56,7 @@ public class MemberService {
 		return memberRepository.findAll();
 	}
 	
-	public Member activate(Long id) {
+	public Member activate(long id) {
 		
 		Member memberInDb = get(id);		
 		memberInDb.activate();

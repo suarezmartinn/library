@@ -110,7 +110,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		logger.debug(messageSource.getMessage("data.integrity.violation.exception.message", null, null), ex);
 		
 		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, 
-				messageSource.getMessage("data.integrity.violation.detail", null, null));
+				messageSource.getMessage("data.integrity.violation.exception.detail", null, null));
 		problemDetail.setTitle(messageSource.getMessage("data.integrity.violation.exception.title", null, null));
 		problemDetail.setType(URI.create("/errors/data-integrity"));
 		

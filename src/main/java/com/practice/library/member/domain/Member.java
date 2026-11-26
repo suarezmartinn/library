@@ -28,6 +28,15 @@ public class Member {
 	@Enumerated(EnumType.STRING)
 	private MemberStatus status;
 	
+	public Member() {}
+	public Member(long id, String name, String email, LocalDate registrationDate, MemberStatus status) {
+		this.id = id;
+		this.name = name;
+		this.email = email;
+		this.registrationDate = registrationDate;
+		this.status = status;
+	}
+
 	public Long getId() {
 		return id;
 	}
