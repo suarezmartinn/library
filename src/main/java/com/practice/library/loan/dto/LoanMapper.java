@@ -19,14 +19,8 @@ public class LoanMapper {
 	}
 	
 	public LoanResponse toResponse(Loan loan) {
-		return new LoanResponse(
-				loan.getId(),
-				loan.getLoanDate(),
-				loan.getExpectedReturnDate(),
-				loan.getActualReturnDate(),
-				loan.getStatus(),
-				loan.getMember().getId(),
-				loan.getBook().getId());
+		return new LoanResponse(loan.getId(), loan.getLoanDate(), loan.getExpectedReturnDate(),
+				loan.getStatus(), loan.getMember().getId(), loan.getBook().getId());
 	}
 	
 	public List<LoanResponse> toListResponse(List<Loan> loans) {

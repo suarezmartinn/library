@@ -1,6 +1,6 @@
 package com.practice.library.common.exception;
 
-import static org.hamcrest.CoreMatchers.*;
+import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
@@ -53,6 +54,9 @@ public class GlobalExceptionHandlerTest {
         @GetMapping("/test/typed/{id}")
         public void typed(@PathVariable long id) {}
 
+        @GetMapping("/test/required-param")
+		public void requiredParam(@RequestParam String q) {}
+        
         @PostMapping("/test/validated")
         public void validated(@Valid @RequestBody SampleRequest request) {}
     }
@@ -67,12 +71,19 @@ public class GlobalExceptionHandlerTest {
 	        .andExpect(jsonPath("$.type").value("/errors/resource-not-found"))
 	        .andExpect(jsonPath("$.detail").value("Libro inexistente."));
     }
+    
+    @Test
+    void businessRule_returns400_withMessageArgumentsReplaced() throws Exception {
+    	mockMvc.perform(get("/test/business-rule"))
+    		.andExpect(status().isBadRequest())
+    		.andExpect(jsonPath("$.detail").value("Ya existe un socio con el email: ejemplo@prueba.com"));
+    }
 
     @Test
     void dataIntegrity_returns409WithoutLeakingInternals() throws Exception {
         mockMvc.perform(get("/test/data-integrity"))
 	        .andExpect(status().isConflict())
-	        .andExpect(jsonPath("$.detail", not(containsString("Clave duplicada."))))
+	        .andExpect(PROBLEM_JSON)
 	        .andExpect(jsonPath("$.detail").value("La operación no pudo completarse porque "
 	        		+ "atenta contra la integridad de los datos (ej: valor duplicado o registro relacionado)."));
     }
@@ -81,9 +92,21 @@ public class GlobalExceptionHandlerTest {
     void unexpectedException_returns500WithGenericDetail() throws Exception {
         mockMvc.perform(get("/test/unexpected"))
 	        .andExpect(status().isInternalServerError())
-	        .andExpect(jsonPath("$.detail", not(containsString("Detalle interno."))))
+	        .andExpect(PROBLEM_JSON)
 	        .andExpect(jsonPath("$.detail").value("El servidor no pudo procesar la solicitud."));
     }
+    
+    @Test
+	void invalidBody_returns400_withFieldErrors() throws Exception {
+		mockMvc.perform(post("/test/validated")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"name\": \"\", \"quantity\": -1}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(PROBLEM_JSON)
+			.andExpect(jsonPath("$.type").value("/errors/not-valid"))
+			.andExpect(jsonPath("$.errors[*].field", containsInAnyOrder("name", "quantity")))
+			.andExpect(jsonPath("$.errors[*].message", everyItem(notNullValue())));
+	}
     
     @Test
     void malformedJson_returns400_withProblemJsonFormat() throws Exception {
@@ -102,6 +125,14 @@ public class GlobalExceptionHandlerTest {
     		.andExpect(PROBLEM_JSON)
     		.andExpect(jsonPath("$.status").value(400));
     }
+    
+    @Test
+	void missingRequiredParam_returns400() throws Exception {
+		mockMvc.perform(get("/test/required-param"))
+			.andExpect(status().isBadRequest())
+			.andExpect(PROBLEM_JSON)
+			.andExpect(jsonPath("$.status").value(400));
+	}
     
     @Test
     void unknownRoute_returns404() throws Exception {
@@ -126,12 +157,5 @@ public class GlobalExceptionHandlerTest {
                 .content("prueba"))
             .andExpect(status().isUnsupportedMediaType())
             .andExpect(PROBLEM_JSON);
-    }
-    
-    @Test
-    void businessRuleWithArgs_replacesPlaceHolderInMessage() throws Exception {
-    	mockMvc.perform(get("/test/business-rule"))
-    		.andExpect(status().isBadRequest())
-    		.andExpect(jsonPath("$.detail", containsString("ejemplo@prueba.com")));
-    }
+    }    
 }

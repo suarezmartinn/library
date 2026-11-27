@@ -8,7 +8,6 @@ public record LoanResponse(
 	Long id,
 	LocalDate loanDate,
 	LocalDate expectedReturnDate,
-	LocalDate actualReturnDate,
 	LoanStatus status,
 	Long memberId,
 	Long bookId
