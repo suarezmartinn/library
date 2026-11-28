@@ -54,7 +54,7 @@ public class BookControllerTest {
 				post("/books").contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsBytes(request)))
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.keys()",
-						containsInAnyOrder("id", "title", "author", "isbn", "totalCopies", "availableCopies")))
+						containsInAnyOrder("id", "title", "author", "isbn", "totalCopies", "availableCopies", "deleted")))
 				.andExpect(jsonPath("$.title").value("Facundo"))
 				.andExpect(jsonPath("$.author").value("Domingo Faustino Sarmiento"));
 	}
@@ -66,7 +66,7 @@ public class BookControllerTest {
 		UpdateBookRequest request = new UpdateBookRequest("Facundo - Segunda edición", "Domingo Faustino Sarmiento",
 				"ARG-003", 5);
 		BookResponse response = new BookResponse(1L, "Facundo - Segunda edición", "Domingo Faustino Sarmiento",
-				"ARG-003", 5, 5);
+				"ARG-003", 5, 5, false);
 
 		Mockito.when(bookService.update(1L, request)).thenReturn(bookToUpdate);
 		Mockito.when(bookMapper.toResponse(bookToUpdate)).thenReturn(response);
@@ -125,9 +125,17 @@ public class BookControllerTest {
 	}
 
 	@Test
-	public void deleteBook_returns204() throws Exception {
+	public void deleteBook_returns200_withBook() throws Exception {
 
-		mockMvc.perform(delete("/books/1")).andExpect(status().isNoContent());
+		Book book = BookMother.aBook();
+		BookResponse bookResponse = new BookResponse(1L, "Facundo", "Domingo Faustino Sarmiento", "ARG-003", 20, 20, true);
+		
+		Mockito.when(bookService.delete(1L)).thenReturn(book);
+		Mockito.when(bookMapper.toResponse(book)).thenReturn(bookResponse);
+		
+		mockMvc.perform(delete("/books/1"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.deleted").value("true"));
 
 		verify(bookService).delete(1L);
 	}

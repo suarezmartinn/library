@@ -72,10 +72,9 @@ public class BookController {
 	}
 	
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable long id) {
+	public ResponseEntity<BookResponse> delete(@PathVariable long id) {
 		
-		bookService.delete(id);
-		return ResponseEntity.noContent().build();
+		return ResponseEntity.ok(bookMapper.toResponse(bookService.delete(id)));
 	}
 	
 	@PostMapping("/{id}/recover")

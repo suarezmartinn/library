@@ -6,5 +6,6 @@ public record BookResponse(
 		String author, 
 		String isbn, 
 		int totalCopies, 
-		int availableCopies
+		int availableCopies,
+		boolean deleted
 ) {}

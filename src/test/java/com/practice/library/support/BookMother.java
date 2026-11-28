@@ -5,6 +5,7 @@ import java.util.List;
 import com.practice.library.book.domain.Book;
 import com.practice.library.book.dto.BookResponse;
 import com.practice.library.book.dto.CreateBookRequest;
+import com.practice.library.book.dto.UpdateBookRequest;
 
 public final class BookMother {
 	private BookMother() {}
@@ -18,8 +19,12 @@ public final class BookMother {
 		return new CreateBookRequest("Facundo", "Domingo Faustino Sarmiento", "ARG-003", 20);
 	}
 	
+	public static UpdateBookRequest anUpdateBookRequest() {
+		return new UpdateBookRequest("Facundo", "Domingo Faustino Sarmiento", "ARG-003b", 3);
+	}
+	
 	public static BookResponse aBookResponse() {
-		return new BookResponse(1L, "Facundo", "Domingo Faustino Sarmiento", "ARG-003", 20, 20);
+		return new BookResponse(1L, "Facundo", "Domingo Faustino Sarmiento", "ARG-003", 20, 20, false);
 	}
 	
 	public static List<Book> aBookList() {
@@ -32,7 +37,7 @@ public final class BookMother {
 	public static List<BookResponse> aBookResponseList() {
 		return List.of(
 					aBookResponse(),
-					new BookResponse(2L, "Galimberti", "Marcelo Larraquy", "ARG-004", 25, 15)
+					new BookResponse(2L, "Galimberti", "Marcelo Larraquy", "ARG-004", 25, 15, false)
 				);
 	}
 	
@@ -44,7 +49,7 @@ public final class BookMother {
 	
 	public static List<BookResponse> searchResponseList() {
 		return List.of(
-					new BookResponse(1L, "Lo que América le debe a España", "Marcelo Gullo", "ARG-001", 10, 10)
+					new BookResponse(1L, "Lo que América le debe a España", "Marcelo Gullo", "ARG-001", 10, 10, false)
 				);
 	}
 }
