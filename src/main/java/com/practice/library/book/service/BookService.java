@@ -38,8 +38,8 @@ public class BookService {
 		Book bookInDb = get(id);
 		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
 			throw new BusinessRuleException("book.copies.notvalid", null);
-		if(bookInDb.getIsbn() != request.isbn())
-			assertIsbnAvailable(request.isbn());
+		if(!bookInDb.getIsbn().equals(request.isbn().trim()))
+			assertIsbnAvailable(request.isbn().trim());
 
 		bookMapper.updateBook(bookInDb, request);
 
@@ -66,7 +66,7 @@ public class BookService {
 		return bookRepository.findByDeletedFalse();
 	}
 	
-	public void delete(long id) {
+	public Book delete(long id) {
 		
 		Book bookInDb = get(id);
 		if(loanRepository.existsByBookAndStatusIn(bookInDb, LoanStatus.UNRETURNED))
@@ -74,7 +74,7 @@ public class BookService {
 		
 		bookInDb.delete();
 
-		bookRepository.save(bookInDb);
+		return bookRepository.save(bookInDb);
 	}
 	
 	public Book recover(long id) {
@@ -91,7 +91,10 @@ public class BookService {
 	public Book returnCopy(long id) {
 		
 		Book bookInDb = get(id);
-		bookInDb.increaseAvailableCopies();
+		if(!bookInDb.canReturnCopy())
+			throw new BusinessRuleException("book.all.copies.returned", null);
+		
+		bookInDb.returnCopy();
 		
 		return bookRepository.save(bookInDb);
 	}
@@ -101,7 +104,7 @@ public class BookService {
 		if(!book.hasAvailableCopies())
 			throw new BusinessRuleException("book.no.copies.available", null);
 		
-		book.decreaseAvailableCopies();
+		book.loanCopy();
 		return bookRepository.save(book);
 	}
 	

@@ -72,11 +72,14 @@ public class Book {
 	
 	public boolean hasAvailableCopies() {
 		return availableCopies > 0;
-	}	
-	public void increaseAvailableCopies() {
+	}
+	public boolean canReturnCopy() {
+		return this.availableCopies < this.totalCopies;
+	}
+	public void returnCopy() {
 		this.availableCopies++;
 	}	
-	public void decreaseAvailableCopies() {
+	public void loanCopy() {
 		this.availableCopies--;
 	}
 	public void updateAvailableCopies(int newTotal) {
