@@ -94,4 +94,7 @@ public class Book {
 	public boolean isDeleted() {
 		return deleted == true;
 	}
+	public int getLoanedCopies() {
+		return totalCopies - availableCopies;
+	}
 }

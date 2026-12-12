@@ -36,7 +36,7 @@ public class BookService {
 	public Book update(long id, UpdateBookRequest request) {
 		
 		Book bookInDb = get(id);
-		if(request.totalCopies() < (bookInDb.getTotalCopies() - bookInDb.getAvailableCopies()))
+		if(request.totalCopies() < (bookInDb.getLoanedCopies()))
 			throw new BusinessRuleException("book.copies.notvalid", null);
 		if(!bookInDb.getIsbn().equals(request.isbn().trim()))
 			assertIsbnAvailable(request.isbn().trim());
