@@ -55,20 +55,24 @@ public class MemberService {
 	public List<Member> getAll() {
 		return memberRepository.findAll();
 	}
-	
+
 	public Member activate(long id) {
 		
-		Member memberInDb = get(id);		
+		Member memberInDb = get(id);
+		if(memberInDb.isActive())
+			throw new BusinessRuleException("member.already.active", null);
 		memberInDb.activate();
 		
 		return memberRepository.save(memberInDb);
 	}
-	
+
 	public Member suspend(long id) {
 		
-		Member memberInDb = get(id);		
+		Member memberInDb = get(id);
+		if(!memberInDb.isActive())
+			throw new BusinessRuleException("member.already.suspended", new String[]{memberInDb.getName(), memberInDb.getId().toString()});
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("member.cant.delete", null);
+			throw new BusinessRuleException("member.cant.delete", new String[]{memberInDb.getName(), memberInDb.getId().toString()});
 			
 		memberInDb.suspend();
 		
