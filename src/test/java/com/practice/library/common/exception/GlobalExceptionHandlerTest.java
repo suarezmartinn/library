@@ -4,6 +4,8 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -41,7 +43,7 @@ public class GlobalExceptionHandlerTest {
         public void notFound() { throw new ResourceNotFoundException("book.not.exists", null); }
 
         @GetMapping("/test/business-rule")
-        public void businessRule() { throw new BusinessRuleException("member.already.exists", new String[] {"ejemplo@prueba.com"}); }
+        public void businessRule() { throw new BusinessRuleException("member.already.exists", List.of("ejemplo@prueba.com")); }
 
         @GetMapping("/test/data-integrity")
         public void dataIntegrity() {

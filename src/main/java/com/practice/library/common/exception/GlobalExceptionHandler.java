@@ -33,7 +33,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	public ProblemDetail handleBusinessRule(BusinessRuleException ex) {
 		
 		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-				messageSource.getMessage(ex.getCode(), ex.getArgs(), null));
+				messageSource.getMessage(ex.getCode(), ex.getArgs().toArray(), null));
 		problemDetail.setTitle(messageSource.getMessage("business.rule.exception.title", null, null));
 		problemDetail.setType(URI.create("/errors/business-rule"));
 		
@@ -44,7 +44,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
 		
 		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
-				messageSource.getMessage(ex.getCode(), ex.getArgs(), null));
+				messageSource.getMessage(ex.getCode(), ex.getArgs().toArray(), null));
 		problemDetail.setTitle(messageSource.getMessage("resource.not.found.exception.title", null, null));
 		problemDetail.setType(URI.create("/errors/resource-not-found"));
         

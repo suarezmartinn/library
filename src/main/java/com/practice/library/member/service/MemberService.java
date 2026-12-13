@@ -70,9 +70,9 @@ public class MemberService {
 		
 		Member memberInDb = get(id);
 		if(!memberInDb.isActive())
-			throw new BusinessRuleException("member.already.suspended", new String[]{memberInDb.getName(), memberInDb.getId().toString()});
+			throw new BusinessRuleException("member.already.suspended", List.of(memberInDb.getName(), memberInDb.getId().toString()));
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("member.cant.delete", new String[]{memberInDb.getName(), memberInDb.getId().toString()});
+			throw new BusinessRuleException("member.cant.delete", List.of(memberInDb.getName(), memberInDb.getId().toString()));
 			
 		memberInDb.suspend();
 		
@@ -81,7 +81,7 @@ public class MemberService {
 	
 	public void assertEmailAvailable(String email) {
 		if(memberRepository.existsByEmail(email)) {
-			throw new BusinessRuleException("member.already.exists", new String[]{email});
+			throw new BusinessRuleException("member.already.exists", List.of(email));
 		}
 	}
 }

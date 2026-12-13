@@ -1,8 +1,10 @@
 package com.practice.library.common.exception;
 
+import java.util.List;
+
 public class BusinessRuleException extends CustomException {
 	
-	public BusinessRuleException(String code, Object[] args) {
+	public BusinessRuleException(String code, List<Object> args) {
 		super(code, args);
 	}
 }
