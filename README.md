@@ -58,6 +58,7 @@ Decisiones de negocio:
 - Al momento de informar un préstamo, la fecha del mismo es OPCIONAL: contemplamos la posibilidad de cargar préstamos preexistentes al nuevo sistema. Si no se informa fecha, tomamos por defecto la fecha actual. Misma observación que para alta de socios: es más conveniente tener un endpoint dedicado a la carga de préstamos preexistentes. No lo resolveré en este challenge.
 - No permitimos modificar la fecha de alta de un socio: no aplica para el alcance de este challenge. Con más tiempo disponible, se trataría de una funcionalidad solamente habilitada a usuarios de tipo ADMIN.
 - Al actualizar un libro permitimos modificar la cantidad de copias disponibles, validando que la cantidad total informada no sea menor a la de los ejemplares con préstamos activos. Es una forma de contemplar la actualización del stock por roturas y/o pérdidas. Es necesario tener una funcionalidad específica para este caso.
+- No permitimos actualizar socios suspendidos (con baja lógica). Al hacer un GET o GETALL solo traemos los socios ACTIVOS.
 
 Decisiones de implementación:
 

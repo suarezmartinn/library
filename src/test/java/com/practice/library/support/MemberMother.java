@@ -31,10 +31,12 @@ public final class MemberMother {
 	}
 	
 	public static List<Member> aMemberList() {
-		return List.of(anActiveMember(), aSuspendedMember());
+		return List.of(anActiveMember(),
+				new Member(2L, "Andate Fernando", "andate@fernando.com.ar", LocalDate.of(2024, 5, 31), MemberStatus.ACTIVE));
 	}
 	
 	public static List<MemberResponse> aMemberResponseList() {
-		return List.of(anActiveMemberResponse(), aSuspendedMemberResponse());
+		return List.of(anActiveMemberResponse(),
+				new MemberResponse(2L, "Andate Fernando", "andate@fernando.com.ar", LocalDate.of(2024, 5, 31), MemberStatus.ACTIVE));
 	}
 }

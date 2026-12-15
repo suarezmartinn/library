@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.practice.library.common.exception.BusinessRuleException;
 import com.practice.library.common.exception.ResourceNotFoundException;
 import com.practice.library.member.domain.Member;
+import com.practice.library.member.domain.MemberStatus;
 import com.practice.library.member.dto.MemberMapper;
 import com.practice.library.member.dto.UpdateMemberRequest;
 import com.practice.library.member.repository.MemberRepository;
@@ -48,17 +49,20 @@ public class MemberService {
 	
 	public Member get(long id) {
 		
-		return memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("member.not.exists", null));
+		Member member = findOrThrow(id);
+		if(!member.isActive())
+			throw new BusinessRuleException("member.not.active", null);
+		
+		return member;
 	}
 	
 	public List<Member> getAll() {
-		return memberRepository.findAll();
+		return memberRepository.findByStatusIs(MemberStatus.ACTIVE.name());
 	}
 
 	public Member activate(long id) {
 		
-		Member memberInDb = get(id);
+		Member memberInDb = findOrThrow(id);
 		if(memberInDb.isActive())
 			throw new BusinessRuleException("member.already.active", null);
 		memberInDb.activate();
@@ -68,7 +72,7 @@ public class MemberService {
 
 	public Member suspend(long id) {
 		
-		Member memberInDb = get(id);
+		Member memberInDb = findOrThrow(id);
 		if(!memberInDb.isActive())
 			throw new BusinessRuleException("member.already.suspended", List.of(memberInDb.getName(), memberInDb.getId().toString()));
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
@@ -79,9 +83,14 @@ public class MemberService {
 		return memberRepository.save(memberInDb);
 	}
 	
-	public void assertEmailAvailable(String email) {
+	private void assertEmailAvailable(String email) {
 		if(memberRepository.existsByEmail(email)) {
 			throw new BusinessRuleException("member.already.exists", List.of(email));
 		}
+	}
+	
+	private Member findOrThrow(long id) {
+		return memberRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("member.not.exists", null));
 	}
 }

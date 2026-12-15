@@ -103,7 +103,7 @@ public class MemberControllerTest {
 	
 	@Test
 	public void getAllMembers_returns200_withMembers() throws Exception {
-		
+
 		List<Member> membersList = MemberMother.aMemberList();
 		List<MemberResponse> responseList = MemberMother.aMemberResponseList();
 		
@@ -113,9 +113,9 @@ public class MemberControllerTest {
 		mockMvc.perform(get("/members").accept(MediaType.APPLICATION_JSON))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].id").value(1))
-			.andExpect(jsonPath("$[1].id").value(14))
+			.andExpect(jsonPath("$[1].id").value(2))
 			.andExpect(jsonPath("$[0].email").value("martin123@sanlorenzo.com"))
-			.andExpect(jsonPath("$[1].status").value("SUSPENDED"));
+			.andExpect(jsonPath("$[1].status").value("ACTIVE"));
 	}
 	
 	@Test
