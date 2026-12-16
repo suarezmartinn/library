@@ -38,6 +38,8 @@ public class MemberService {
 		
 		Member memberInDb = get(id);
 		
+		if(!memberInDb.isActive())
+			throw new BusinessRuleException("member.not.active", null);
 		if(memberInDb.getEmail() != request.email()) {
 			assertEmailAvailable(request.email());
 		}
@@ -49,20 +51,17 @@ public class MemberService {
 	
 	public Member get(long id) {
 		
-		Member member = findOrThrow(id);
-		if(!member.isActive())
-			throw new BusinessRuleException("member.not.active", null);
-		
-		return member;
+		return memberRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("member.not.exists", null));
 	}
 	
 	public List<Member> getAll() {
-		return memberRepository.findByStatusIs(MemberStatus.ACTIVE.name());
+		return memberRepository.findAll();
 	}
 
 	public Member activate(long id) {
 		
-		Member memberInDb = findOrThrow(id);
+		Member memberInDb = get(id);
 		if(memberInDb.isActive())
 			throw new BusinessRuleException("member.already.active", null);
 		memberInDb.activate();
@@ -72,7 +71,7 @@ public class MemberService {
 
 	public Member suspend(long id) {
 		
-		Member memberInDb = findOrThrow(id);
+		Member memberInDb = get(id);
 		if(!memberInDb.isActive())
 			throw new BusinessRuleException("member.already.suspended", List.of(memberInDb.getName(), memberInDb.getId().toString()));
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
@@ -87,10 +86,5 @@ public class MemberService {
 		if(memberRepository.existsByEmail(email)) {
 			throw new BusinessRuleException("member.already.exists", List.of(email));
 		}
-	}
-	
-	private Member findOrThrow(long id) {
-		return memberRepository.findById(id)
-				.orElseThrow(() -> new ResourceNotFoundException("member.not.exists", null));
 	}
 }

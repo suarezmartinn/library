@@ -179,15 +179,15 @@ public class MemberServiceTest {
 	class GetAll {
 		
 		@Test
-		public void usesFindByStatusIs_andReturnsListOfMember() {
+		public void returnsListOfMember() {
 			
 			List<Member> members = MemberMother.aMemberList();
 			
-			when(memberRepository.findByStatusIs(MemberStatus.ACTIVE.name())).thenReturn(members);
+			when(memberRepository.findAll()).thenReturn(members);
 			
 			List<Member> result = memberService.getAll();
 			assertSame(members, result);
-			verify(memberRepository).findByStatusIs("ACTIVE");
+			verify(memberRepository).findAll();
 		}
 	}
 	

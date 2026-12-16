@@ -26,15 +26,6 @@ import com.practice.library.support.LoanMother;
 
 import tools.jackson.databind.ObjectMapper;
 
-/*
- * Supuestos sobre LoanController (ajustar si difieren):
- *   POST /loans                  -> 201, recibe CreateLoanRequest
- *   POST /loans/{id}/return      -> 200
- *   GET  /loans/overdue          -> 200, lista
- *   GET  /loans?memberId={id}    -> 200, lista (memberId obligatorio)
- * Las reglas de negocio (socio suspendido, fechas, stock) se prueban en LoanServiceTest,
- * y el mapeo de excepciones en GlobalExceptionHandlerTest.
- */
 @WebMvcTest(LoanController.class)
 public class LoanControllerTest {
 
@@ -107,7 +98,7 @@ public class LoanControllerTest {
 		List<Loan> loans = LoanMother.aLoanList();
 		List<LoanResponse> responses = LoanMother.anOverdueLoanResponseList();
 
-		when(loanService.getOverdueLoans()).thenReturn(loans);
+		when(loanService.getOverdue()).thenReturn(loans);
 		when(loanMapper.toListResponse(loans)).thenReturn(responses);
 
 		mockMvc.perform(get("/loans/overdue").accept(MediaType.APPLICATION_JSON))
@@ -122,7 +113,7 @@ public class LoanControllerTest {
 	@Test
 	public void getOverdueLoans_withNoOverdueLoans_returns200_withEmptyList() throws Exception {
 
-		when(loanService.getOverdueLoans()).thenReturn(Collections.emptyList());
+		when(loanService.getOverdue()).thenReturn(Collections.emptyList());
 		when(loanMapper.toListResponse(Collections.emptyList())).thenReturn(Collections.emptyList());
 
 		mockMvc.perform(get("/loans/overdue").accept(MediaType.APPLICATION_JSON))
@@ -136,7 +127,7 @@ public class LoanControllerTest {
 		List<Loan> loans = LoanMother.aLoanList();
 		List<LoanResponse> responses = LoanMother.aMemberLoanResponseList();
 
-		when(loanService.getLoansByMember(7L)).thenReturn(loans);
+		when(loanService.getByMember(7L)).thenReturn(loans);
 		when(loanMapper.toListResponse(loans)).thenReturn(responses);
 
 		mockMvc.perform(get("/loans")
@@ -153,7 +144,7 @@ public class LoanControllerTest {
 	@Test
 	public void getLoansByMember_withNoLoans_returns200_withEmptyList() throws Exception {
 
-		when(loanService.getLoansByMember(7L)).thenReturn(Collections.emptyList());
+		when(loanService.getByMember(7L)).thenReturn(Collections.emptyList());
 		when(loanMapper.toListResponse(Collections.emptyList())).thenReturn(Collections.emptyList());
 
 		mockMvc.perform(get("/loans")
