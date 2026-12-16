@@ -23,7 +23,6 @@ import com.practice.library.common.exception.ResourceNotFoundException;
 import com.practice.library.loan.domain.LoanStatus;
 import com.practice.library.loan.repository.LoanRepository;
 import com.practice.library.support.BookMother;
-import com.practice.library.support.MemberMother;
 
 @ExtendWith(MockitoExtension.class)
 public class BookServiceTest {
