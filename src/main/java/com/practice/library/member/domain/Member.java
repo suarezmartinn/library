@@ -17,7 +17,7 @@ public class Member {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	private long id;
 	@Column(nullable = false)
 	private String name;
 	@Column(unique = true, nullable = false)
@@ -37,7 +37,7 @@ public class Member {
 		this.status = status;
 	}
 
-	public Long getId() {
+	public long getId() {
 		return id;
 	}
 	public String getName() {

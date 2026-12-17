@@ -11,6 +11,7 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -135,16 +136,22 @@ public class MemberServiceTest {
 	@Nested
 	class Get {
 		
-		@Test
-		public void activeMember_returnsMember() {
-			
-			Member member = MemberMother.anActiveMember();
+		@ParameterizedTest(name = "Returns {0} member")
+		@MethodSource("membersProvider")
+		public void returnsMember(Member member) {
 			
 			when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
 			
 			Member result = memberService.get(1L);
 			assertSame(member, result);
 			verify(memberRepository).findById(1L);
+		}
+		
+		static Stream<Arguments> membersProvider() {
+			return Stream.of(
+						Arguments.of(Named.of("ACTIVE", MemberMother.anActiveMember())),
+						Arguments.of(Named.of("SUSPENDED", MemberMother.aSuspendedMember()))
+					);
 		}
 		
 		@Test
@@ -157,20 +164,6 @@ public class MemberServiceTest {
 			
 			assertEquals("member.not.exists", exception.getCode());
 			verify(memberRepository).findById(21L);
-			verifyNoMoreInteractions(memberRepository);
-		}
-		
-		@Test
-		public void suspended_throwsBusinessRuleException() {
-			
-			Member suspended = MemberMother.aSuspendedMember();
-			
-			when(memberRepository.findById(14L)).thenReturn(Optional.of(suspended));
-			BusinessRuleException exception = assertThrows(BusinessRuleException.class,
-					() -> memberService.get(14L));
-			
-			assertEquals("member.not.active", exception.getCode());
-			verify(memberRepository).findById(14L);
 			verifyNoMoreInteractions(memberRepository);
 		}
 	}

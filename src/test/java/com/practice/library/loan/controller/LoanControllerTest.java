@@ -42,7 +42,7 @@ public class LoanControllerTest {
 	public void createLoan_returns201_withCreatedLoan() throws Exception {
 
 		CreateLoanRequest request = LoanMother.aCreateLoanRequest();
-		Loan loan = LoanMother.aLoan();
+		Loan loan = LoanMother.anActiveLoan();
 		LoanResponse response = LoanMother.anActiveLoanResponse();
 
 		when(loanService.create(request)).thenReturn(loan);
@@ -66,7 +66,7 @@ public class LoanControllerTest {
 	public void createLoan_withoutOptionalDates_returns201() throws Exception {
 
 		CreateLoanRequest request = new CreateLoanRequest(3L, 7L, null, LocalDate.of(2026, 12, 4), null);
-		Loan loan = LoanMother.aLoan();
+		Loan loan = LoanMother.anActiveLoan();
 
 		when(loanService.create(request)).thenReturn(loan);
 		when(loanMapper.toResponse(loan)).thenReturn(LoanMother.anActiveLoanResponse());
@@ -81,7 +81,7 @@ public class LoanControllerTest {
 	@Test
 	public void markLoanAsReturned_returns200_withReturnedLoan() throws Exception {
 
-		Loan returned = LoanMother.aLoan();
+		Loan returned = LoanMother.aReturnedLoan();
 
 		when(loanService.markAsReturned(1L)).thenReturn(returned);
 		when(loanMapper.toResponse(returned)).thenReturn(LoanMother.aReturnedLoanResponse());

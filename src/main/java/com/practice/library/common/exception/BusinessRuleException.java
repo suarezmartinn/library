@@ -4,7 +4,7 @@ import java.util.List;
 
 public class BusinessRuleException extends CustomException {
 	
-	public BusinessRuleException(String code, List<Object> args) {
+	public BusinessRuleException(String code, List<String> args) {
 		super(code, args);
 	}
 }

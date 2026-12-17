@@ -5,9 +5,9 @@ import java.util.List;
 public class CustomException extends RuntimeException {
 
 	private String code;
-	private List<Object> args;
+	private List<String> args;
 	
-	public CustomException(String code, List<Object> args) {
+	public CustomException(String code, List<String> args) {
 		this.code = code;
 		this.args = args;
 		super("");
@@ -16,7 +16,7 @@ public class CustomException extends RuntimeException {
 	public String getCode() {
 		return this.code;
 	}
-	public List<Object> getArgs() {
+	public List<String> getArgs() {
 		return this.args;
 	}
 }

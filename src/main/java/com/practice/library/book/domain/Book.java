@@ -13,7 +13,7 @@ public class Book {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	private long id;
 	@Column(nullable = false)
 	private String title;
 	@Column(nullable = false)
@@ -36,7 +36,7 @@ public class Book {
 		this.totalCopies = totalCopies;
 	}
 	
-	public Long getId() {
+	public long getId() {
 		return id;
 	}	
 	public String getTitle() {

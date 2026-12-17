@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import com.practice.library.common.exception.BusinessRuleException;
 import com.practice.library.common.exception.ResourceNotFoundException;
 import com.practice.library.member.domain.Member;
-import com.practice.library.member.domain.MemberStatus;
 import com.practice.library.member.dto.MemberMapper;
 import com.practice.library.member.dto.UpdateMemberRequest;
 import com.practice.library.member.repository.MemberRepository;
@@ -40,7 +39,7 @@ public class MemberService {
 		
 		if(!memberInDb.isActive())
 			throw new BusinessRuleException("member.not.active", null);
-		if(memberInDb.getEmail() != request.email()) {
+		if(!memberInDb.getEmail().equals(request.email().trim().toLowerCase())) {
 			assertEmailAvailable(request.email());
 		}
 		
@@ -73,9 +72,9 @@ public class MemberService {
 		
 		Member memberInDb = get(id);
 		if(!memberInDb.isActive())
-			throw new BusinessRuleException("member.already.suspended", List.of(memberInDb.getName(), memberInDb.getId().toString()));
+			throw new BusinessRuleException("member.already.suspended", List.of(memberInDb.getName(), String.valueOf(memberInDb.getId())));
 		if(loanRepository.existsByMemberAndStatusIn(memberInDb, LoanStatus.UNRETURNED))
-			throw new BusinessRuleException("member.cant.delete", List.of(memberInDb.getName(), memberInDb.getId().toString()));
+			throw new BusinessRuleException("member.cant.delete", List.of(memberInDb.getName(), String.valueOf(memberInDb.getId())));
 			
 		memberInDb.suspend();
 		

@@ -21,7 +21,7 @@ public class Loan {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	private long id;
 	@Column(nullable = false)
 	private LocalDate loanDate;
 	@Column(nullable = false)
@@ -57,7 +57,7 @@ public class Loan {
 		this.book = book;
 	}
 	
-	public Long getId() {
+	public long getId() {
 		return id;
 	}
 	public LocalDate getLoanDate() {

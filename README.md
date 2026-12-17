@@ -63,3 +63,4 @@ Decisiones de negocio:
 Decisiones de implementación:
 
 - Utilicé el patrón ObjectMother para los fixtures de los tests por una cuestión de simplicidad, con más tiempo crearía los TestDataBuilder correspondientes.
+- Tanto BookService como MemberService inyectan LoanRepository para simplificar el desarrollo de este proyecto. Lo ideal sería tener un servicio dedicado (ej: LoanValidationService) para realizar estas comprobaciones.

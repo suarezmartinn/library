@@ -11,10 +11,6 @@ import com.practice.library.loan.dto.LoanResponse;
 public final class LoanMother {
 
 	private LoanMother() {}
-
-	public static Loan aLoan() {
-		return new Loan();
-	}
 	
 	public static Loan anOverdueLoan() {
 		return new Loan(1L, LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 1), LoanStatus.OVERDUE, 
