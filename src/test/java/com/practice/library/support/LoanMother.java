@@ -8,22 +8,34 @@ import com.practice.library.loan.domain.LoanStatus;
 import com.practice.library.loan.dto.CreateLoanRequest;
 import com.practice.library.loan.dto.LoanResponse;
 
-/**
- * Fixtures para tests de Loan. Las fechas son fijas a propósito: ninguna lógica
- * de estos tests depende de "hoy". Request y responses cuentan la misma historia
- * (libro 3, socio 7) para que los tests se lean de corrido.
- */
 public final class LoanMother {
 
 	private LoanMother() {}
 
-	// En los tests de controller la entidad es solo una "ficha" que viaja entre mocks.
 	public static Loan aLoan() {
 		return new Loan();
 	}
+	
+	public static Loan anOverdueLoan() {
+		return new Loan(1L, LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 1), LoanStatus.OVERDUE, 
+				MemberMother.anActiveMember(), BookMother.aBook());
+	}
+	
+	public static Loan anActiveLoan() {
+		return new Loan(2L, LocalDate.now(), LocalDate.now().plusDays(1L), LoanStatus.ACTIVE, 
+				MemberMother.anActiveMember(), BookMother.aBook());
+	}
+	
+	public static Loan aReturnedLoan() {
+		return new Loan(3L, LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 4), 
+				LoanStatus.RETURNED, MemberMother.anActiveMember(), BookMother.aBook());
+	}
 
 	public static List<Loan> aLoanList() {
-		return List.of(new Loan(), new Loan());
+		return List.of(
+				anOverdueLoan(),
+				anActiveLoan(),
+				aReturnedLoan());
 	}
 
 	public static CreateLoanRequest aCreateLoanRequest() {
@@ -40,6 +52,21 @@ public final class LoanMother {
 				LoanStatus.RETURNED, 7L, 3L);
 	}
 
+	public static List<Loan> toMarkAsOverdueLoanList() {
+		return List.of(
+				new Loan(1L, LocalDate.now().minusDays(20L), LocalDate.now().minusDays(1L),
+						LoanStatus.ACTIVE, MemberMother.anActiveMember(), BookMother.aBook()),
+				new Loan(2L, LocalDate.now().minusDays(30L), LocalDate.now().minusDays(1L),
+						LoanStatus.ACTIVE, MemberMother.anActiveMember(), BookMother.aBook()));
+	}
+	
+	public static List<Loan> anOverdueLoanList() {
+		return List.of(
+				anOverdueLoan(),
+				new Loan(2L, LocalDate.of(2026, 10, 10), LocalDate.of(2026, 11, 25),
+						LoanStatus.OVERDUE, MemberMother.anActiveMember(), BookMother.aBook()));
+	}
+
 	public static List<LoanResponse> anOverdueLoanResponseList() {
 		return List.of(
 				new LoanResponse(1L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 15),
@@ -48,6 +75,12 @@ public final class LoanMother {
 						LoanStatus.OVERDUE, 9L, 4L));
 	}
 
+	public static List<Loan> aMemberLoanList() {
+		return List.of(
+				anOverdueLoan(),
+				anActiveLoan());
+	}
+	
 	public static List<LoanResponse> aMemberLoanResponseList() {
 		return List.of(
 				new LoanResponse(1L, LocalDate.of(2026, 11, 20), LocalDate.of(2026, 12, 4),

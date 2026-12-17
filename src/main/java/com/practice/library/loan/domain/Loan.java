@@ -36,6 +36,27 @@ public class Loan {
 	@ManyToOne
 	private Book book;
 	
+	public Loan() {}
+	public Loan(long id, LocalDate loanDate, LocalDate expectedReturnDate, LoanStatus status,
+			Member member, Book book) {
+		this.id = id;
+		this.loanDate = loanDate;
+		this.expectedReturnDate = expectedReturnDate;
+		this.status = status;
+		this.member = member;
+		this.book = book;
+	}
+	public Loan(long id, LocalDate loanDate, LocalDate expectedReturnDate, LocalDate actualReturnDate,
+			LoanStatus status, Member member, Book book) {
+		this.id = id;
+		this.loanDate = loanDate;
+		this.expectedReturnDate = expectedReturnDate;
+		this.actualReturnDate = actualReturnDate;
+		this.status = status;
+		this.member = member;
+		this.book = book;
+	}
+	
 	public Long getId() {
 		return id;
 	}

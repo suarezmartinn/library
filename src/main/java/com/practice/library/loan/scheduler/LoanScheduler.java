@@ -15,7 +15,7 @@ public class LoanScheduler {
 	}
 	
 	@Scheduled(cron = "0 0 5 * * *", zone = "America/Argentina/Buenos_Aires")
-	public void checkOverdueLoans() {
-		loanService.checkOverdueLoans();
+	public void checkOverdue() {
+		loanService.checkOverdue();
 	}
 }

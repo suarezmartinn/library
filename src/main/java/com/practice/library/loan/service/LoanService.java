@@ -46,7 +46,7 @@ public class LoanService {
 		Loan loan = loanRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("loan.not.exists", null));
 		if(loan.getStatus() == LoanStatus.RETURNED)
-			throw new BusinessRuleException("loan.already.cancelled", null);
+			throw new BusinessRuleException("loan.already.returned", null);
 		
 		bookService.returnCopy(loan.getBook().getId());
 		loan.markAsReturned();
@@ -59,13 +59,13 @@ public class LoanService {
 	public Loan create(CreateLoanRequest request) {
 		
 		Book book = bookService.get(request.bookId());
-		Member member = memberService.get(request.memberId());
-		
+		Member member = memberService.get(request.memberId());		
 		Loan loan = loanMapper.toEntity(request);
+		
 		if(loan.getExpectedReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("loan.invalid.expected.returndate", null);
+			throw new BusinessRuleException("loan.invalid.date", List.of("esperada"));
 		if(loan.getActualReturnDate() != null && loan.getActualReturnDate().isBefore(loan.getLoanDate()))
-			throw new BusinessRuleException("loan.invalid.returndate", null);
+			throw new BusinessRuleException("loan.invalid.date", List.of("actual"));
 		
 		boolean returned = loan.getActualReturnDate() != null;
 		
@@ -89,18 +89,27 @@ public class LoanService {
 		return loanRepository.save(loan);
 	}
 	
-	public List<Loan> getOverdueLoans() {
+	public Loan get(long id) {
+		return loanRepository.findById(id)
+				.orElseThrow(() -> new ResourceNotFoundException("loan.not.exists", null));
+	}
+	
+	public List<Loan> getAll() {
+		return loanRepository.findAll();
+	}
+	
+	public List<Loan> getOverdue() {
 		return loanRepository.findByStatus(LoanStatus.OVERDUE);
 	}
 	
-	public List<Loan> getLoansByMember(long memberId) {
-		
+	public List<Loan> getByMember(long memberId) {
+
 		Member member = memberService.get(memberId);
 		return loanRepository.findByMember(member);
 	}
 	
 	@Transactional
-	public void checkOverdueLoans() {
+	public void checkOverdue() {
 		
 		List<Loan> loansToUpdate = loanRepository.findByStatusAndExpectedReturnDateBefore(LoanStatus.ACTIVE, LocalDate.now());		
 		for (Loan loan : loansToUpdate)
