@@ -37,8 +37,6 @@ public class BookServiceTest {
 	@InjectMocks
 	BookService bookService;
 	
-	private Book toUpdate;
-	
 	@Nested
 	class Create {
 	
@@ -72,6 +70,8 @@ public class BookServiceTest {
 	
 	@Nested
 	class Update {
+		
+		private Book toUpdate;
 		
 		@BeforeEach
 		void setUp() {
