@@ -52,15 +52,16 @@ public class MemberServiceTest {
 		@Test
 		public void savesAndReturnsMember() {
 			
-			Member member = MemberMother.anActiveMember();
+			Member toSave = MemberMother.anActiveMember();
+			Member saved = MemberMother.anActiveMember();
 			
-			when(memberRepository.existsByEmail(member.getEmail())).thenReturn(false);
-			when(memberRepository.save(member)).thenReturn(member);
+			when(memberRepository.existsByEmail(toSave.getEmail())).thenReturn(false);
+			when(memberRepository.save(toSave)).thenReturn(saved);
 			
-			Member created = memberService.create(member);
-			assertSame(member, created);
+			Member created = memberService.create(toSave);
+			assertSame(saved, created);
 			verify(memberRepository).existsByEmail("martin123@sanlorenzo.com");
-			verify(memberRepository).save(member);
+			verify(memberRepository).save(toSave);
 			verifyNoMoreInteractions(memberRepository);
 		}
 		
@@ -73,7 +74,7 @@ public class MemberServiceTest {
 			BusinessRuleException exception = assertThrows(BusinessRuleException.class, () -> memberService.create(member));
 			
 			assertEquals("member.already.exists", exception.getCode());
-			assertEquals(List.of("martin123@sanlorenzo.com"), exception.getArgs());
+			assertEquals(List.of(member.getEmail()), exception.getArgs());
 			verify(memberRepository, never()).save(any());
 		}
 	}
@@ -86,7 +87,8 @@ public class MemberServiceTest {
 			
 			Member toUpdate = MemberMother.anActiveMember();
 			UpdateMemberRequest request = new UpdateMemberRequest("Martin Suarez", "martin123@sanlorenzo.com");
-			Member updated = new Member(1L, "Martin Suarez", "martin123@sanlorenzo.com", LocalDate.of(2026, 7, 1), MemberStatus.ACTIVE);
+			Member updated = new Member(1L, "Martin Suarez", "martin123@sanlorenzo.com",
+					LocalDate.of(2026, 7, 1), MemberStatus.ACTIVE);
 			
 			when(memberRepository.findById(1L)).thenReturn(Optional.of(toUpdate));
 			when(memberRepository.save(toUpdate)).thenReturn(updated);
@@ -94,6 +96,26 @@ public class MemberServiceTest {
 			Member result = memberService.update(1L, request);
 			assertSame(updated, result);
 			verify(memberRepository, never()).existsByEmail(any());
+			verify(memberMapper).updateMember(toUpdate, request);
+			verify(memberRepository).save(toUpdate);
+			verifyNoMoreInteractions(memberRepository);
+		}
+		
+		@Test
+		@DisplayName("Normalize email before updating.")
+		public void withUpperCaseEmailPaddedWithSpaces_normalizesSavesAndReturnsMember() {
+			
+			Member toUpdate = MemberMother.anActiveMember();
+			UpdateMemberRequest request = new UpdateMemberRequest("Martin", "  MARTIN1234@SANlorenzo.COM ");
+			Member updated = new Member(1L, "Martin", "martin1234@sanlorenzo.com",
+					LocalDate.of(2026, 7, 1), MemberStatus.ACTIVE);
+			
+			when(memberRepository.findById(1L)).thenReturn(Optional.of(toUpdate));
+			when(memberRepository.existsByEmail("martin1234@sanlorenzo.com")).thenReturn(false);
+			when(memberRepository.save(toUpdate)).thenReturn(updated);
+			
+			Member result = memberService.update(1L, request);
+			assertEquals(updated, result);
 			verify(memberMapper).updateMember(toUpdate, request);
 			verify(memberRepository).save(toUpdate);
 			verifyNoMoreInteractions(memberRepository);
@@ -111,7 +133,6 @@ public class MemberServiceTest {
 					() -> memberService.update(4L, request));
 			
 			assertEquals("member.already.exists", exception.getCode());
-			verify(memberRepository).existsByEmail("martin123@sanlorenzo.com");
 			verify(memberMapper, never()).updateMember(any(), any());
 			verifyNoMoreInteractions(memberRepository);
 		}
@@ -198,6 +219,7 @@ public class MemberServiceTest {
 			when(memberRepository.save(toActivate)).thenReturn(activated);
 			
 			Member result = memberService.activate(14L);
+			assertEquals(true, toActivate.isActive());
 			assertSame(activated, result);
 			verify(memberRepository).findById(14L);
 			verify(memberRepository).save(toActivate);
@@ -229,6 +251,7 @@ public class MemberServiceTest {
 			when(memberRepository.save(toSuspend)).thenReturn(suspended);
 			
 			Member result = memberService.suspend(1L);
+			assertEquals(false, toSuspend.isActive());
 			assertSame(suspended, result);
 			verify(memberRepository).findById(1L);
 			verify(memberRepository).save(toSuspend);
