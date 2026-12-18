@@ -9,10 +9,12 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -20,6 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.practice.library.book.domain.Book;
 import com.practice.library.book.service.BookService;
 import com.practice.library.common.exception.BusinessRuleException;
 import com.practice.library.common.exception.ResourceNotFoundException;
@@ -30,6 +33,7 @@ import com.practice.library.loan.dto.LoanMapper;
 import com.practice.library.loan.repository.LoanRepository;
 import com.practice.library.member.domain.Member;
 import com.practice.library.member.service.MemberService;
+import com.practice.library.support.BookMother;
 import com.practice.library.support.LoanMother;
 import com.practice.library.support.MemberMother;
 
@@ -53,39 +57,148 @@ public class LoanServiceTest {
 		
 		@ParameterizedTest(name = "Creates {2} loan.")
 		@MethodSource("validLoansProvider")
-		public void returnsLoan(CreateLoanRequest request, Loan loan, LoanStatus status) {
+		public void returnsLoan(CreateLoanRequest request, Consumer<Loan> loanDatesInitializer, LoanStatus status) {
 			
-			when(bookService.get(request.bookId())).thenReturn(loan.getBook());
-			when(memberService.get(request.memberId())).thenReturn(loan.getMember());
-			when(loanMapper.toEntity(request)).thenReturn(loan);
-			when(loanRepository.save(loan)).thenReturn(loan);
+			Book loanedBook = BookMother.aBook();
+			Loan toCreate = LoanMother.aLoanWithoutStatusAndDates();
+			loanDatesInitializer.accept(toCreate);
+			Loan created = new Loan(toCreate.getId(), request.loanDate(), request.expectedReturnDate(),
+					request.actualReturnDate(), status, toCreate.getMember(), toCreate.getBook());
+			
+			when(bookService.get(request.bookId())).thenReturn(toCreate.getBook());
+			when(memberService.get(request.memberId())).thenReturn(toCreate.getMember());
+			when(loanMapper.toEntity(request)).thenReturn(toCreate);
+			when(bookService.loanCopy(toCreate.getBook())).thenReturn(loanedBook);
+			when(loanRepository.save(toCreate)).thenReturn(created);
 			
 			Loan result = loanService.create(request);
-			assertSame(loan, result);
-			assertEquals(status, result.getStatus());
-			verify(loanRepository).save(loan);
+			assertSame(created, result);
+			assertSame(loanedBook, toCreate.getBook());
+			assertEquals(status, toCreate.getStatus());
+			verify(loanRepository).save(toCreate);
 		}
 		
 		static Stream<Arguments> validLoansProvider() {
 		    return Stream.of(
-		        Arguments.of(new CreateLoanRequest(3L, 7L, LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 1), null),
-		        		LoanMother.anOverdueLoan(),
+		        Arguments.of(new CreateLoanRequest(3L, 7L, LocalDate.now().minusDays(30L), LocalDate.now().minusDays(14L), null),
+		        		(Consumer<Loan>) loan -> {
+		        			loan.setLoanDate(LocalDate.now().minusDays(30L));
+		        			loan.setExpectedReturnDate(LocalDate.now().minusDays(14L));
+		        		},
 		        		Named.of(LoanStatus.OVERDUE.name(), LoanStatus.OVERDUE)),
-		        Arguments.of(LoanMother.aCreateLoanRequest(),
-		        		LoanMother.anActiveLoan(),
-		        		Named.of(LoanStatus.ACTIVE.name(), LoanStatus.ACTIVE)),
-		        Arguments.of(new CreateLoanRequest(3L, 7L, LocalDate.of(2026, 11, 30), 
-						LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 4)),
-		        		LoanMother.aReturnedLoan(),
-		        		Named.of(LoanStatus.RETURNED.name(), LoanStatus.RETURNED)));
+		        Arguments.of(new CreateLoanRequest(3L, 7L, LocalDate.now(), LocalDate.now().plusDays(14L), null),
+		        		(Consumer<Loan>) loan -> {
+		        			loan.setLoanDate(LocalDate.now());
+		        			loan.setExpectedReturnDate(LocalDate.now().plusDays(14L));
+		        		},
+		        		Named.of(LoanStatus.ACTIVE.name(), LoanStatus.ACTIVE))
+		        );
+		}
+		
+		@Test
+		@DisplayName("Creates RETURNED loan.")
+		public void returnsLoan() {
+			
+			CreateLoanRequest request = new CreateLoanRequest(3L, 7L, LocalDate.of(2026, 11, 30),
+					LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 4));
+			Loan toCreate = LoanMother.aLoanWithoutStatusAndDates();
+			toCreate.setLoanDate(LocalDate.of(2026, 11, 30));
+			toCreate.setExpectedReturnDate(LocalDate.of(2026, 12, 5));
+			toCreate.setActualReturnDate(LocalDate.of(2026, 12, 4));
+			Loan created = new Loan(toCreate.getId(), request.loanDate(), request.expectedReturnDate(),
+					request.actualReturnDate(), LoanStatus.RETURNED, toCreate.getMember(), toCreate.getBook());
+			
+			when(bookService.get(request.bookId())).thenReturn(toCreate.getBook());
+			when(memberService.get(request.memberId())).thenReturn(toCreate.getMember());
+			when(loanMapper.toEntity(request)).thenReturn(toCreate);
+			when(loanRepository.save(toCreate)).thenReturn(created);
+			
+			Loan result = loanService.create(request);
+			assertSame(created, result);
+			assertEquals(LoanStatus.RETURNED, toCreate.getStatus());
+			verify(bookService, never()).loanCopy(any());
+		}
+		
+		@Test
+		public void withSuspendedMemberAndActualReturnDate_savesAndReturnsReturnedLoan() {
+			
+			CreateLoanRequest request = new CreateLoanRequest(1L, 14L, LocalDate.of(2026, 10, 1), 
+					LocalDate.of(2026, 10, 20), LocalDate.of(2026, 10, 17));
+			Loan toCreate = new Loan(1L, MemberMother.aSuspendedMember(), BookMother.aBook());
+			toCreate.setLoanDate(LocalDate.of(2026, 10, 1));
+			toCreate.setExpectedReturnDate(LocalDate.of(2026, 10, 20));
+			toCreate.setActualReturnDate(LocalDate.of(2026, 10, 17));
+			Loan created = new Loan(1L, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 20), LocalDate.of(2026, 10, 17),
+					LoanStatus.RETURNED, MemberMother.aSuspendedMember(), BookMother.aBook());
+			
+			when(bookService.get(request.bookId())).thenReturn(toCreate.getBook());
+			when(memberService.get(request.memberId())).thenReturn(toCreate.getMember());
+			when(loanMapper.toEntity(request)).thenReturn(toCreate);
+			when(loanRepository.save(toCreate)).thenReturn(created);
+			
+			Loan result = loanService.create(request);
+			assertSame(created, result);
+			assertEquals(LoanStatus.RETURNED, toCreate.getStatus());
+			verify(bookService, never()).loanCopy(any());
+			verify(loanRepository).save(toCreate);
+			verifyNoMoreInteractions(loanRepository);
+		}
+		
+		@Test
+		public void withExpectedReturnDateEqualToLoanDate_isAccepted() {
+
+			LocalDate loanDate = LocalDate.of(2026, 11, 15);
+			Book book = BookMother.aBook();
+			Book loanedBook = BookMother.aBook();
+			Member member = MemberMother.anActiveMember();
+			Loan loan = new Loan(5L, loanDate, loanDate, null, member, book);
+			Loan saved = LoanMother.anOverdueLoan();
+			CreateLoanRequest request = new CreateLoanRequest(book.getId(), member.getId(), loanDate, loanDate, null);
+
+			when(bookService.get(request.bookId())).thenReturn(book);
+			when(memberService.get(request.memberId())).thenReturn(member);
+			when(loanMapper.toEntity(request)).thenReturn(loan);
+			when(bookService.loanCopy(book)).thenReturn(loanedBook);
+			when(loanRepository.save(loan)).thenReturn(saved);
+
+			Loan result = loanService.create(request);
+
+			assertSame(saved, result);
+			assertEquals(LoanStatus.OVERDUE, loan.getStatus());
+			assertSame(loanedBook, loan.getBook());
+			verify(bookService).loanCopy(book);
+		}
+
+		@Test
+		public void withActualReturnDateEqualToLoanDate_isAcceptedAsReturned() {
+
+			LocalDate loanDate = LocalDate.of(2026, 11, 15);
+			LocalDate expectedReturnDate = LocalDate.of(2026, 11, 20);
+			Book book = BookMother.aBook();
+			Member member = MemberMother.anActiveMember();
+			Loan loan = new Loan(5L, loanDate, expectedReturnDate, loanDate, null, member, book);
+			Loan saved = LoanMother.aReturnedLoan();
+			CreateLoanRequest request = new CreateLoanRequest(book.getId(), member.getId(), loanDate,
+					expectedReturnDate, loanDate);
+
+			when(bookService.get(request.bookId())).thenReturn(book);
+			when(memberService.get(request.memberId())).thenReturn(member);
+			when(loanMapper.toEntity(request)).thenReturn(loan);
+			when(loanRepository.save(loan)).thenReturn(saved);
+
+			Loan result = loanService.create(request);
+
+			assertSame(saved, result);
+			assertEquals(LoanStatus.RETURNED, loan.getStatus());
+			verify(bookService, never()).loanCopy(any());
 		}
 		
 		@ParameterizedTest(name = "With {0} return date before loan date throws BusinessRuleException.")
 		@MethodSource("loansWithInvalidDatesProvider")
-		public void withInvalidDate_throwsBusinessRuleException(Consumer<Loan> invalidator) {
+		public void withInvalidDate_throwsBusinessRuleException(String arg, Consumer<Loan> invalidator) {
 			
 			Loan loan = LoanMother.anActiveLoan();
-			invalidator.accept(loan);			
+			invalidator.accept(loan);
 			CreateLoanRequest request = new CreateLoanRequest(
 					loan.getBook().getId(),
 					loan.getMember().getId(),
@@ -102,17 +215,18 @@ public class LoanServiceTest {
 		            () -> loanService.create(request));
 
 	        assertEquals("loan.invalid.date", exception.getCode());
+	        assertEquals(List.of(arg), exception.getArgs());
 	        verify(loanRepository, never()).save(any());
 		}
 		
 		static Stream<Arguments> loansWithInvalidDatesProvider() {
 			return Stream.of(
 		            Arguments.of(
-		                Named.of("expected",
-		                    (Consumer<Loan>) loan -> loan.setExpectedReturnDate(loan.getLoanDate().minusDays(1L)))),
+		                Named.of("expected", "esperada"),
+		                (Consumer<Loan>) loan -> loan.setExpectedReturnDate(loan.getLoanDate().minusDays(1L))),
 		            Arguments.of(
-		                Named.of("actual",
-		                    (Consumer<Loan>) loan -> loan.setActualReturnDate(loan.getLoanDate().minusDays(1L))))
+		                Named.of("actual", "actual"),
+		                (Consumer<Loan>) loan -> loan.setActualReturnDate(loan.getLoanDate().minusDays(1L)))
 		            );
 		}
 		
@@ -149,6 +263,8 @@ public class LoanServiceTest {
 
 		    assertSame(toReturn, returned);
 		    assertEquals(LoanStatus.RETURNED, toReturn.getStatus());
+		    assertEquals(LocalDate.now(), returned.getActualReturnDate());
+		    verify(bookService).returnCopy(toReturn.getBook().getId());
 		    verify(loanRepository).save(toReturn);
 		    verifyNoMoreInteractions(loanRepository);
 		}
@@ -169,6 +285,7 @@ public class LoanServiceTest {
 			assertEquals("loan.not.exists", exception.getCode());
 			verify(loanRepository).findById(1L);
 			verifyNoMoreInteractions(loanRepository);
+			verifyNoInteractions(bookService);
 		}
 		
 		@Test
@@ -182,28 +299,23 @@ public class LoanServiceTest {
 			
 			assertEquals("loan.already.returned", exception.getCode());
 			verifyNoMoreInteractions(loanRepository);
+			verifyNoInteractions(bookService);
 		}
 	}
 	
 	@Nested
 	class Get {
 		
-		@ParameterizedTest(name="Returns {1} Loan")
-		@MethodSource("loansProvider")
-		public void returnsLoan(long id, LoanStatus status, Loan loan) {
+		@Test()
+		public void returnsLoan() {
 			
-			when(loanRepository.findById(id)).thenReturn(Optional.of(loan));
+			Loan loan = LoanMother.anActiveLoan();
 			
-			Loan result = loanService.get(id);
-			assertEquals(status, result.getStatus());
+			when(loanRepository.findById(1L)).thenReturn(Optional.of(loan));
+			
+			Loan result = loanService.get(1L);
+			assertSame(loan, result);
 			verifyNoMoreInteractions(loanRepository);
-		}
-		
-		static Stream<Arguments> loansProvider() {
-		    return Stream.of(
-		        Arguments.of(1L, Named.of(LoanStatus.OVERDUE.name(), LoanStatus.OVERDUE), LoanMother.anOverdueLoan()),
-		        Arguments.of(2L, Named.of(LoanStatus.ACTIVE.name(), LoanStatus.ACTIVE), LoanMother.anActiveLoan()),
-		        Arguments.of(3L, Named.of(LoanStatus.RETURNED.name(), LoanStatus.RETURNED), LoanMother.aReturnedLoan()));
 		}
 		
 		@Test
@@ -271,19 +383,24 @@ public class LoanServiceTest {
 			verifyNoMoreInteractions(loanRepository);
 		}
 	}
-	
-//	TODO: el metodo es void y scheduled. Buscar como se testea.
-//	@Nested
-//	class checkOverdue {
-//		
-//		@Test
-//		public void test() {
-//			List<Loan> toMarkAsOverdue = LoanMother.toMarkAsOverdueLoanList();
-//			
-//			when(loanRepository.findByStatusAndExpectedReturnDateBefore(LoanStatus.ACTIVE, LocalDate.now()))
-//				.thenReturn(toMarkAsOverdue);
-//			
-//			List<Loan> result = loanService.checkOverdue();
-//		}
-//	}
+
+	@Nested
+	class CheckOverdue {
+		
+		@Test
+		public void getsExpiredLoans_changesStatus_andReturnsListOfLoan() {
+			
+			List<Loan> toMarkAsOverdue = LoanMother.toMarkAsOverdueLoanList();
+			
+			when(loanRepository.findByStatusAndExpectedReturnDateBefore(LoanStatus.ACTIVE, LocalDate.now()))
+				.thenReturn(toMarkAsOverdue);
+			
+			loanService.checkOverdue();
+			
+			assertAll(toMarkAsOverdue.stream()
+				    .map(loan -> (Executable) () -> assertEquals(LoanStatus.OVERDUE, loan.getStatus())));
+//			assertTrue(toMarkAsOverdue.stream().allMatch(loan -> loan.getStatus() == LoanStatus.OVERDUE));
+			verify(loanRepository).saveAll(toMarkAsOverdue);
+		}
+	}
 }
