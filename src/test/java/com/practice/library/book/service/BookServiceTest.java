@@ -237,7 +237,7 @@ public class BookServiceTest {
 			when(bookRepository.save(toDelete)).thenReturn(deleted);
 			
 			Book result = bookService.delete(1L);
-			assertEquals(toDelete.isDeleted(), true);
+			assertTrue(toDelete.isDeleted());
 			assertSame(deleted, result);
 			verify(bookRepository).save(toDelete);
 		}
@@ -286,7 +286,7 @@ public class BookServiceTest {
 			when(bookRepository.save(deleted)).thenReturn(recovered);
 			
 			Book result = bookService.recover(1L);
-			assertEquals(deleted.isDeleted(), false);
+			assertFalse(deleted.isDeleted());
 			assertSame(recovered, result);
 			verify(bookRepository).save(deleted);
 		}
@@ -321,7 +321,7 @@ public class BookServiceTest {
 			
 			Book result = bookService.loanCopy(toLoan);
 			assertSame(loaned, result);
-			assertEquals(toLoan.getAvailableCopies(), 0);
+			assertEquals(0, toLoan.getAvailableCopies());
 			verify(bookRepository).save(toLoan);
 		}
 		
@@ -355,7 +355,7 @@ public class BookServiceTest {
 			
 			Book result = bookService.returnCopy(1L);
 			assertSame(returned, result);
-			assertEquals(toReturn.getAvailableCopies(), 1);
+			assertEquals(1, toReturn.getAvailableCopies());
 			verify(bookRepository).save(toReturn);
 		}
 		
