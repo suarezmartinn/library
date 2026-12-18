@@ -40,7 +40,7 @@ public class MemberService {
 		if(!memberInDb.isActive())
 			throw new BusinessRuleException("member.not.active", null);
 		if(!memberInDb.getEmail().equals(request.email().trim().toLowerCase())) {
-			assertEmailAvailable(request.email());
+			assertEmailAvailable(request.email().trim().toLowerCase());
 		}
 		
 		memberMapper.updateMember(memberInDb, request);

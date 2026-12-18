@@ -12,6 +12,10 @@ public final class LoanMother {
 
 	private LoanMother() {}
 	
+	public static Loan aLoanWithoutStatusAndDates() {
+		return new Loan(10L, MemberMother.anActiveMember(), BookMother.aBook());
+	}
+	
 	public static Loan anOverdueLoan() {
 		return new Loan(1L, LocalDate.of(2026, 11, 15), LocalDate.of(2026, 12, 1), LoanStatus.OVERDUE, 
 				MemberMother.anActiveMember(), BookMother.aBook());

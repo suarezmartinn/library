@@ -339,6 +339,7 @@ public class BookServiceTest {
 		}
 	}
 	
+	@Nested
 	class ReturnCopy {
 		
 		@Test
