@@ -21,8 +21,8 @@ public class BookMapper {
 	}
 
 	public BookResponse toResponse(Book book) {
-	    return new BookResponse(book.getId(), book.getTitle(), book.getAuthor(), 
-	                             book.getIsbn(), book.getTotalCopies(), book.getAvailableCopies(), book.isDeleted());
+	    return new BookResponse(book.getId(), book.getTitle(), book.getAuthor(),
+	    		book.getIsbn(), book.getTotalCopies(), book.getAvailableCopies(), book.isDeleted());
 	}
 	
 	public List<BookResponse> toListResponse(List<Book> books) {

@@ -37,6 +37,11 @@ public class Loan {
 	private Book book;
 	
 	public Loan() {}
+	public Loan(long id, Member member, Book book) {
+		this.id = id;
+		this.member = member;
+		this.book = book;
+	}
 	public Loan(long id, LocalDate loanDate, LocalDate expectedReturnDate, LoanStatus status,
 			Member member, Book book) {
 		this.id = id;
